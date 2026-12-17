@@ -17,9 +17,6 @@ async function loadCodeMirror() {
       import('@codemirror/lang-python'),
       import('@codemirror/lang-javascript'),
       import('@codemirror/lang-java'),
-      // O editor mede a altura das linhas ao abrir: sem a fonte pronta, a
-      // numeração fica desalinhada do código.
-      document.fonts.load("13.5px 'JetBrains Mono Variable'").catch(() => undefined),
     ]);
   const { tags: t } = highlight;
   // Cores de sintaxe vêm de CSS variables: o editor acompanha o tema claro/escuro.
