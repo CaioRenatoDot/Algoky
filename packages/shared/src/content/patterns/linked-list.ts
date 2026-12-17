@@ -5,6 +5,7 @@ export const linkedList: Pattern = {
   name: 'Linked List & Fast/Slow',
   order: 7,
   tagline: 'Manipule ponteiros com cuidado e use dois ritmos de passo.',
+  visualizer: 'linked-list',
   description: [
     'Problemas de lista ligada testam manipulação precisa de ponteiros. Três ferramentas resolvem quase tudo: um nó sentinela (dummy) para evitar casos especiais na cabeça, reversão in-place e os ponteiros rápido/lento.',
     'Com fast andando 2 passos e slow 1, slow para no meio da lista. Se houver ciclo, os dois se encontram (algoritmo de Floyd). A mesma ideia acha o início do ciclo e o n-ésimo nó a partir do fim.',
