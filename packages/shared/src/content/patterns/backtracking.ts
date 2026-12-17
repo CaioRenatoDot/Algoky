@@ -5,6 +5,7 @@ export const backtracking: Pattern = {
   name: 'Backtracking',
   order: 12,
   tagline: 'Escolha, explore, desfaça.',
+  visualizer: 'backtracking',
   description: [
     'Backtracking explora todas as soluções candidatas construindo-as passo a passo. Em cada passo você faz uma escolha, desce na recursão e depois desfaz a escolha para tentar a próxima.',
     'O formato é sempre o mesmo: uma função com o estado parcial (caminho atual) e o ponto de partida. Quando o estado é uma solução completa, registre uma cópia dele. Podas (cortar ramos que não podem dar certo) são o que torna a busca viável.',

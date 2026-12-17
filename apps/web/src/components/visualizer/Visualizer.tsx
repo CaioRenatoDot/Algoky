@@ -14,6 +14,7 @@ import {
   twoPointerSteps,
   type VizResult,
 } from './steps.ts';
+import { kthLargestSteps, nQueensSteps, reverseListSteps } from './structSteps.ts';
 import { parseTree, treeBfsSteps, treeDfsSteps } from './treeSteps.ts';
 import { VizCanvas } from './VizCanvas.tsx';
 
@@ -97,6 +98,22 @@ const CONFIG: Record<VisualizerKind, VizConfig> = {
     main: { label: 'Primeira string', initial: 'abcde', hint: 'Até 7 caracteres em cada string.' },
     extra: { label: 'Segunda string', initial: 'ace' },
     compute: (a, b) => lcsSteps(a, b),
+  },
+  'linked-list': {
+    title: 'Inverter a lista',
+    main: { label: 'Lista', initial: '1, 2, 3, 4, 5', hint: 'Até 8 nós.' },
+    compute: (a) => reverseListSteps(parseNumbers(a, 8)),
+  },
+  heap: {
+    title: 'K-ésimo maior com min-heap',
+    main: { label: 'Números', initial: '3, 2, 1, 5, 6, 4, 8, 7' },
+    extra: { label: 'K (1 a 7)', initial: '3', numeric: true },
+    compute: (a, b) => kthLargestSteps(parseNumbers(a, 12), toNumber(b)),
+  },
+  backtracking: {
+    title: 'N rainhas',
+    main: { label: 'Tamanho do tabuleiro (4 a 6)', initial: '4' },
+    compute: (a) => nQueensSteps(toNumber(a)),
   },
 };
 

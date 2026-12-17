@@ -39,7 +39,10 @@ export type VisualizerKind =
   | 'trees-bfs'
   | 'graphs'
   | 'dp-1d'
-  | 'dp-2d';
+  | 'dp-2d'
+  | 'linked-list'
+  | 'heap'
+  | 'backtracking';
 
 export interface PatternSignal {
   /** Frase curta que indica quando o padrão costuma ser a solução. */

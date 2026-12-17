@@ -13,6 +13,11 @@ import {
   treeDfsSteps,
   type TreeNode,
 } from '../src/components/visualizer/treeSteps.ts';
+import {
+  kthLargestSteps,
+  nQueensSteps,
+  reverseListSteps,
+} from '../src/components/visualizer/structSteps.ts';
 import { VISUALIZER_TITLE } from '../src/components/visualizer/Visualizer.tsx';
 
 // PRNG determinístico: os casos aleatórios são sempre os mesmos.
@@ -194,5 +199,60 @@ describe('visualizador: LCS', () => {
       expect(fact(result, 'resposta')).toBe(String(brute(a, b)));
       expect(toned(result, 'found')).toHaveLength(brute(a, b));
     });
+  });
+});
+
+describe('visualizador: inverter lista', () => {
+  it('termina com todos os ponteiros invertidos', () => {
+    times(20, () => {
+      const values = randomArray(rand(8), 0, 9);
+      const r = reverseListSteps(values);
+      if (!values.length) return;
+      expect(last(r).links).toEqual(values.map((_, i) => (i === 0 ? null : i - 1)));
+      expect(last(r).pointers[values.length - 1]).toEqual(['head']);
+    });
+  });
+});
+
+describe('visualizador: k-ésimo maior', () => {
+  it('concorda com a ordenação e mantém o heap válido em todo passo', () => {
+    times(50, () => {
+      const nums = randomArray(rand(10), -9, 9);
+      const k = 1 + rand(5);
+      const r = kthLargestSteps(nums, k);
+      // Ao fim de cada número da entrada (último passo antes da entrada encolher).
+      const settled = r.steps.filter(
+        (s, i) => r.steps[i + 1]?.strip?.items.length !== s.strip?.items.length,
+      );
+      for (const step of settled) {
+        const heap = step.values!.filter((v) => v !== '') as number[];
+        heap.forEach(
+          (v, i) => i > 0 && expect(heap[Math.floor((i - 1) / 2)]!).toBeLessThanOrEqual(v),
+        );
+      }
+      const sorted = [...nums].sort((a, b) => b - a);
+      if (nums.length >= k) expect(last(r).values![0]).toBe(sorted[k - 1]);
+      else expect(last(r).message).toContain('não existe');
+    });
+  });
+});
+
+describe('visualizador: N rainhas', () => {
+  it('chega a uma solução válida para 4, 5 e 6', () => {
+    for (const n of [4, 5, 6]) {
+      const r = nQueensSteps(n);
+      const queens = last(r)
+        .values!.map((v, i) => (v === 'Q' ? [Math.floor(i / n), i % n] : null))
+        .filter((q): q is number[] => q !== null);
+      expect(queens).toHaveLength(n);
+      for (const [r1, c1] of queens)
+        for (const [r2, c2] of queens)
+          if (r1 !== r2) {
+            expect(c1).not.toBe(c2);
+            expect(Math.abs(c1! - c2!)).not.toBe(Math.abs(r1! - r2!));
+          }
+    }
+    // A primeira solução de 4 rainhas, na ordem de busca, é [1, 3, 0, 2].
+    expect(fact(nQueensSteps(4), 'backtracks')).not.toBe('0');
   });
 });

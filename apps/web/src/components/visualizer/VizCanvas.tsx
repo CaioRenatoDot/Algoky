@@ -63,11 +63,13 @@ function GridLayout({
   layout: Extract<VizLayout, { type: 'grid' }>;
 }) {
   const { cols, rowLabels, colLabels } = layout;
-  const labelClass = 'grid place-items-center font-mono text-xs text-muted';
+  const labelClass = 'grid place-items-center px-1 font-mono text-xs text-muted';
   return (
     <div
       className="mx-auto grid w-max gap-1 px-1"
-      style={{ gridTemplateColumns: `${rowLabels ? '1.25rem ' : ''}repeat(${cols}, 2.75rem)` }}
+      style={{
+        gridTemplateColumns: `${rowLabels ? 'minmax(1.25rem, auto) ' : ''}repeat(${cols}, 2.75rem)`,
+      }}
     >
       {colLabels && (
         <>
@@ -91,6 +93,59 @@ function GridLayout({
         </div>
       ))}
     </div>
+  );
+}
+
+/** Lista ligada: setas entre vizinhos mostram para onde cada nó aponta. */
+function ListLayout({ values, step }: { values: CellValue[]; step: VizStep }) {
+  const links = step.links ?? values.map((_, i) => (i + 1 < values.length ? i + 1 : null));
+  const nullTag = <span className="font-mono text-xs text-subtle">null</span>;
+  return (
+    <div className="mx-auto flex w-max items-center px-1 pt-7">
+      {links[0] === null && values.length > 1 && (
+        <span className="mb-4 flex items-center gap-1 pr-1">
+          {nullTag}
+          <Arrow dir="left" />
+        </span>
+      )}
+      {values.map((v, i) => (
+        <div key={i} className="flex items-center">
+          <div className="relative flex flex-col items-center">
+            <div className="absolute -top-6 flex gap-0.5">
+              <Pointers labels={step.pointers[i]} />
+            </div>
+            <div className={cellClass(step.tones[i], 'rounded-lg')}>{v}</div>
+            <span className="mt-1 font-mono text-[10px] text-subtle">{i}</span>
+          </div>
+          {i + 1 < values.length && (
+            <span className="mb-4 grid w-9 place-items-center">
+              {links[i] === i + 1 ? (
+                <Arrow dir="right" />
+              ) : links[i + 1] === i ? (
+                <Arrow dir="left" />
+              ) : null}
+            </span>
+          )}
+        </div>
+      ))}
+      {links[values.length - 1] === null && (
+        <span className="mb-4 flex items-center gap-1 pl-1">
+          <Arrow dir="right" />
+          {nullTag}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Arrow({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg width="28" height="12" viewBox="0 0 28 12" className="text-muted" aria-hidden>
+      <g transform={dir === 'left' ? 'rotate(180 14 6)' : undefined}>
+        <line x1="2" y1="6" x2="24" y2="6" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M19 2 L25 6 L19 10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </g>
+    </svg>
   );
 }
 
@@ -150,6 +205,7 @@ export function VizCanvas({ result, step }: { result: VizResult; step: VizStep }
     <>
       <div className="overflow-x-auto py-2">
         {layout.type === 'row' && <RowLayout values={values} step={step} />}
+        {layout.type === 'list' && <ListLayout values={values} step={step} />}
         {layout.type === 'grid' && <GridLayout values={values} step={step} layout={layout} />}
         {layout.type === 'tree' && <TreeLayout values={values} step={step} nodes={layout.nodes} />}
       </div>

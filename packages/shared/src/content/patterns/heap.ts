@@ -5,6 +5,7 @@ export const heap: Pattern = {
   name: 'Heap / Top K',
   order: 10,
   tagline: 'Acesso rápido ao menor (ou maior) elemento enquanto os dados mudam.',
+  visualizer: 'heap',
   description: [
     'Uma heap (fila de prioridade) dá o mínimo em O(1) e insere/remove em O(log n). É a estrutura certa quando você precisa repetidamente do "melhor" elemento de um conjunto que muda.',
     'Para os K maiores, mantenha uma min-heap de tamanho K: ao passar de K, remova o menor. Sobram os K maiores, em O(n log k), melhor que ordenar tudo quando k é pequeno.',
