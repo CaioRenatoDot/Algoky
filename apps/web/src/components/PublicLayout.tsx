@@ -1,8 +1,9 @@
 import { clsx } from 'clsx';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useMe } from '../lib/queries.ts';
+import { QUICK_SEARCH_KEYS, setQuickSearch } from '../lib/quickSearch.ts';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.tsx';
 import { Logo } from './Logo.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
@@ -70,6 +71,15 @@ export function PublicHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setQuickSearch(true)}
+            className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-text"
+            aria-label="Buscar"
+            title={`Buscar (${QUICK_SEARCH_KEYS})`}
+          >
+            <Search className="h-4 w-4" />
+          </button>
           <ThemeToggle />
           <div className="hidden items-center gap-2 md:flex">{account}</div>
           <button
