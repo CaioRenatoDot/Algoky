@@ -15,3 +15,4 @@ export * from './weakPatterns.ts';
 export * from './content/quiz.ts';
 export * from './studyPlan.ts';
 export * from './mockInterview.ts';
+export * from './content/hints.ts';
