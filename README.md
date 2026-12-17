@@ -31,24 +31,24 @@ Estudar para entrevistas técnicas costuma falhar por dois motivos: **não saber
 
 ## Funcionalidades
 
-|                               |                                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 🗺️ **Trilha de 21 padrões**   | De Arrays & Hashing até DP 2D, com pré-requisitos e o padrão recomendado agora                          |
-| 📚 **192 problemas curados**  | Só problemas gratuitos, conferidos contra o LeetCode, 94 marcados como essenciais                       |
-| 📅 **Plano com data**         | Informe a data da entrevista e receba a meta do dia, recalculada conforme você avança ou atrasa         |
-| 🎤 **Simulado de entrevista** | Problemas sorteados por formato (45 a 75 min), cronômetro e padrão escondido até o fim                  |
-| 🧠 **Revisão espaçada**       | SM-2 simplificado: o intervalo cresce quando você lembra e volta para amanhã quando esquece             |
-| 🔥 **Gamificação**            | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas        |
-| 🧩 **Quiz de padrões**        | 57 enunciados curtos para treinar reconhecer o padrão certo, aberto sem conta                           |
-| 👀 **Visualizadores**         | Animações passo a passo dos 21 padrões (ponteiros, heap, trie, grafos, DP e mais), com entrada editável |
-| ▶️ **Rodar código**           | Enunciado próprio e testes rodando no navegador, isolados da página e sem acesso à rede                 |
-| 💡 **Dicas por problema**     | Três dicas progressivas para cada um dos 94 essenciais, reveladas uma de cada vez                       |
-| 🧩 **Templates**              | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                                     |
-| 🔎 **Busca rápida**           | Ctrl+K (⌘K no Mac) encontra qualquer problema, padrão, guia ou página                                   |
-| ⏱️ **Modo foco**              | Timer persistente que sobrevive à navegação, com notificação e registro automático                      |
-| 📝 **Notas por problema**     | Salvamento automático; aparecem na hora da revisão                                                      |
-| 🌗 **Tema claro e escuro**    | Paletas próprias para cada tema, validadas para daltonismo                                              |
-| 💾 **Seus dados**             | Exportação e importação em JSON e backup do SQLite com um comando                                       |
+|                               |                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 🗺️ **Trilha de 21 padrões**   | De Arrays & Hashing até DP 2D, com pré-requisitos e o padrão recomendado agora                                                 |
+| 📚 **192 problemas curados**  | Só problemas gratuitos, conferidos contra o LeetCode, 94 marcados como essenciais                                              |
+| 📅 **Plano com data**         | Informe a data da entrevista e receba a meta do dia, recalculada conforme você avança ou atrasa                                |
+| 🎤 **Simulado de entrevista** | Problemas sorteados por formato (45 a 75 min), cronômetro e padrão escondido até o fim                                         |
+| 🧠 **Revisão espaçada**       | SM-2 simplificado: o intervalo cresce quando você lembra e volta para amanhã quando esquece                                    |
+| 🔥 **Gamificação**            | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas                               |
+| 🧩 **Quiz de padrões**        | 57 enunciados curtos para treinar reconhecer o padrão certo, aberto sem conta                                                  |
+| 👀 **Visualizadores**         | Animações passo a passo dos 21 padrões (ponteiros, heap, trie, grafos, DP e mais), com entrada editável                        |
+| ▶️ **Rodar código**           | 84 dos 94 essenciais com enunciado próprio e testes rodando no navegador (TypeScript ou Python), isolados da página e sem rede |
+| 💡 **Dicas por problema**     | Três dicas progressivas para cada um dos 94 essenciais, reveladas uma de cada vez                                              |
+| 🧩 **Templates**              | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                                                            |
+| 🔎 **Busca rápida**           | Ctrl+K (⌘K no Mac) encontra qualquer problema, padrão, guia ou página                                                          |
+| ⏱️ **Modo foco**              | Timer persistente que sobrevive à navegação, com notificação e registro automático                                             |
+| 📝 **Notas por problema**     | Salvamento automático; aparecem na hora da revisão                                                                             |
+| 🌗 **Tema claro e escuro**    | Paletas próprias para cada tema, validadas para daltonismo                                                                     |
+| 💾 **Seus dados**             | Exportação e importação em JSON e backup do SQLite com um comando                                                              |
 
 <table>
   <tr>
