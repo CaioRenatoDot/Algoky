@@ -7,12 +7,14 @@ import {
   leetcodeUrl,
   type Dashboard,
   type Difficulty,
+  type StudyPlan,
   type WeakPattern,
 } from '@algoky/shared';
 import { clsx } from 'clsx';
 import {
   ArrowRight,
   Brain,
+  CalendarClock,
   CheckCircle2,
   Code2,
   CircleDashed,
@@ -30,7 +32,7 @@ import { AchievementIcon } from '../components/AchievementIcon.tsx';
 import { Page, PageHeader } from '../components/AppShell.tsx';
 import { Heatmap } from '../components/Heatmap.tsx';
 import { ProblemDrawer } from '../components/ProblemDrawer.tsx';
-import { DifficultyBadge } from '../components/ui/Badge.tsx';
+import { Badge, DifficultyBadge } from '../components/ui/Badge.tsx';
 import { Button, ButtonLink, buttonClass } from '../components/ui/Button.tsx';
 import { Card, CardHeader } from '../components/ui/Card.tsx';
 import { ErrorState, Skeleton } from '../components/ui/Feedback.tsx';
@@ -44,6 +46,7 @@ import {
   plural,
   relativeTime,
 } from '../lib/format.ts';
+import { PLAN_STATUS, paceMessage } from '../lib/plan.ts';
 import { useDashboard, useMe, useUpdateProblem } from '../lib/queries.ts';
 
 function motivation(d: Dashboard): string {
@@ -80,6 +83,38 @@ function StatCard({
       </div>
       <div className="mt-3 flex-1">{children}</div>
       {footer && <div className="mt-3 text-xs text-muted">{footer}</div>}
+    </Card>
+  );
+}
+
+function PlanCard({ plan }: { plan: StudyPlan }) {
+  const left = plan.todayProblems.length;
+  const status = PLAN_STATUS[plan.status];
+  return (
+    <Card className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <CalendarClock className="h-5 w-5 shrink-0 text-accent" />
+          <div className="min-w-0">
+            <p className="font-semibold">
+              {plan.daysLeft > 0
+                ? `Entrevista em ${plural(plan.daysLeft, 'dia')}`
+                : 'Plano de estudo'}
+              <Badge className={clsx('ml-2 align-middle', status.className)}>{status.label}</Badge>
+            </p>
+            <p className="mt-0.5 text-sm text-muted">
+              {plan.status === 'done' || plan.status === 'expired'
+                ? paceMessage(plan)
+                : left > 0
+                  ? `Meta do plano hoje: ${plan.solvedToday} de ${plan.todayTarget}. Próximo: ${PROBLEMS_BY_SLUG.get(plan.todayProblems[0]!)!.title}.`
+                  : `Meta do plano cumprida hoje (${plural(plan.solvedToday, 'problema')}).`}
+            </p>
+          </div>
+        </div>
+        <ButtonLink to="/app/plano" variant="secondary" size="sm">
+          Ver plano
+        </ButtonLink>
+      </div>
     </Card>
   );
 }
@@ -260,6 +295,18 @@ export default function DashboardPage() {
         }
         title={`${greeting()}, ${me?.displayName ?? ''}`}
         description={motivation(d)}
+        actions={
+          !d.plan && (
+            <ButtonLink
+              to="/app/plano"
+              variant="secondary"
+              size="sm"
+              icon={<CalendarClock className="h-4 w-4" />}
+            >
+              Tenho entrevista marcada
+            </ButtonLink>
+          )
+        }
       />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -353,6 +400,12 @@ export default function DashboardPage() {
           </div>
         </StatCard>
       </div>
+
+      {d.plan && (
+        <div className="mt-6">
+          <PlanCard plan={d.plan} />
+        </div>
+      )}
 
       <div className="mt-6">
         <NextProblem d={d} onOpen={setOpenSlug} />

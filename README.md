@@ -35,6 +35,7 @@ Estudar para entrevistas técnicas costuma falhar por dois motivos: **não saber
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | 🗺️ **Trilha de 21 padrões**  | De Arrays & Hashing até DP 2D, com pré-requisitos e o padrão recomendado agora                             |
 | 📚 **192 problemas curados** | Só problemas gratuitos, conferidos contra o LeetCode, 94 marcados como essenciais                          |
+| 📅 **Plano com data**        | Informe a data da entrevista e receba a meta do dia, recalculada conforme você avança ou atrasa            |
 | 🧠 **Revisão espaçada**      | SM-2 simplificado: o intervalo cresce quando você lembra e volta para amanhã quando esquece                |
 | 🔥 **Gamificação**           | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas           |
 | 🧩 **Quiz de padrões**       | 57 enunciados curtos para treinar reconhecer o padrão certo, aberto sem conta                              |
