@@ -1,4 +1,11 @@
-import { PATTERNS, PROBLEMS, PROBLEMS_BY_SLUG, leetcodeUrl, roadmapOrder } from '@algoky/shared';
+import {
+  PATTERNS,
+  PROBLEMS,
+  PROBLEMS_BY_SLUG,
+  leetcodeUrl,
+  roadmapOrder,
+  pageMeta,
+} from '@algoky/shared';
 import { clsx } from 'clsx';
 import { Bell, BellRing, ExternalLink, Pause, Play, Square, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -53,10 +60,9 @@ export default function FocusPage() {
 
   useEffect(() => {
     if (!active) return;
-    const prev = document.title;
     document.title = `${formatClock(remaining)} · Foco · Algoky`;
     return () => {
-      document.title = prev;
+      document.title = pageMeta('/app/foco').title;
     };
   }, [active, remaining]);
 

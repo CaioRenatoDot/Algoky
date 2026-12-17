@@ -1,15 +1,21 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import compress from '@fastify/compress';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import Fastify, {
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+} from 'fastify';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
 import type { Database } from './db/database.ts';
 import { HttpError } from './lib/errors.ts';
+import { renderIndex, renderRobots, renderSitemap } from './lib/html.ts';
 import { authRoutes } from './routes/auth.ts';
 import { meRoutes } from './routes/me.ts';
 import { studyRoutes } from './routes/study.ts';
@@ -88,9 +94,26 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   await app.register(studyRoutes, ctx);
 
   if (config.webDist && existsSync(join(config.webDist, 'index.html'))) {
+    const template = readFileSync(join(config.webDist, 'index.html'), 'utf8');
+    const origin = (request: FastifyRequest) => `${request.protocol}://${request.host}`;
+    const sendIndex = (request: FastifyRequest, reply: FastifyReply, path: string) =>
+      reply
+        .header('cache-control', 'no-cache')
+        .type('text/html; charset=utf-8')
+        .send(renderIndex(template, path, origin(request)));
+
+    app.get('/sitemap.xml', (request, reply) =>
+      reply.type('application/xml; charset=utf-8').send(renderSitemap(origin(request))),
+    );
+    app.get('/robots.txt', (request, reply) =>
+      reply.type('text/plain; charset=utf-8').send(renderRobots(origin(request))),
+    );
     await app.register(fastifyStatic, {
       root: config.webDist,
       wildcard: false,
+      // O index.html passa por sendIndex, que preenche as metatags da rota.
+      index: false,
+      globIgnore: ['**/index.html*'],
       preCompressed: true,
       setHeaders(reply, path) {
         // Arquivos com hash no nome podem ficar em cache para sempre; o index.html nunca.
@@ -107,8 +130,11 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
       const path = request.url.split('?')[0]!;
       const isSpaRoute =
         !path.startsWith('/api/') && !path.startsWith('/assets/') && !/\.[a-z0-9]+$/i.test(path);
+      if (request.method === 'GET' && path === '/index.html') {
+        return sendIndex(request, reply, '/');
+      }
       if (request.method === 'GET' && isSpaRoute) {
-        return reply.header('cache-control', 'no-cache').sendFile('index.html');
+        return sendIndex(request, reply, path);
       }
       return reply
         .code(404)

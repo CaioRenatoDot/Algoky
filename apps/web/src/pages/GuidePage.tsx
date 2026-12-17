@@ -11,13 +11,7 @@ export default function GuidePage() {
   const guide = slug ? GUIDES_BY_SLUG.get(slug) : undefined;
 
   useEffect(() => {
-    if (!guide) return;
-    const prev = document.title;
-    document.title = `${guide.title} · Guias · Algoky`;
     window.scrollTo(0, 0);
-    return () => {
-      document.title = prev;
-    };
   }, [guide]);
 
   if (!guide) return <NotFoundPage />;

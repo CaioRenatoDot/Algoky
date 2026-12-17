@@ -112,6 +112,10 @@ São avaliadas depois de cada mutação, a partir de estatísticas agregadas. As
 - **Estado local relevante**: o timer de foco (`lib/focusTimer.ts`) é um store externo persistido no `localStorage` (via `useSyncExternalStore`). Ele sobrevive a navegação e reload, sincroniza entre abas, e a conclusão é "reivindicada" por uma única aba.
 - **Design system**: tokens em CSS variables (`styles.css`) com temas claro e escuro próprios, expostos ao Tailwind v4 via `@theme inline`. As cores de dificuldade e a escala do heatmap foram validadas para contraste e daltonismo.
 
+### Títulos e prévias de link
+
+`pageMeta` (em `@algoky/shared`) define título e descrição de cada rota. O frontend usa isso na aba do navegador, e a API preenche as metatags do `index.html` antes de enviá-lo, porque robôs de busca e de prévia não executam o SPA. A API também gera `/sitemap.xml` e `/robots.txt`. Ao criar uma página pública, inclua-a em `pageMeta.ts`.
+
 ## Segurança
 
 | Tema           | Decisão                                                                                                                                         |
