@@ -221,7 +221,7 @@ function Workspace({
   }, [spec, runner, code, language]);
 
   return (
-    <div className="flex min-h-[calc(100dvh-57px)] flex-col lg:h-dvh lg:min-h-0">
+    <div className="flex min-h-[calc(100dvh-57px)] flex-col lg:h-[calc(100dvh-57px)] lg:min-h-0">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Link
