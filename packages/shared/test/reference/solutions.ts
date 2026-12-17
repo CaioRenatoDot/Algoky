@@ -2,6 +2,8 @@
  * Soluções de referência (força bruta ou clássicas), usadas só para conferir
  * as respostas esperadas dos problemas executáveis.
  */
+import { MORE_REFERENCE } from './more.ts';
+
 type Fn = (...args: never[]) => unknown;
 
 const sortNum = (a: number[]) => [...a].sort((x, y) => x - y);
@@ -118,4 +120,5 @@ export const REFERENCE: Record<string, Fn> = {
     for (let i = 0; i < n; i++) [a, b] = [b, a + b];
     return a;
   },
+  ...MORE_REFERENCE,
 };

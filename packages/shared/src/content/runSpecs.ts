@@ -1,4 +1,7 @@
 import type { RunSpec } from '../runner.ts';
+import { LINEAR_SPECS } from './run/linear.ts';
+import { SEARCH_SPECS } from './run/search.ts';
+import { STRUCTURE_SPECS } from './run/structures.ts';
 
 /**
  * Problemas que rodam no navegador. Enunciados e casos de teste são próprios
@@ -394,4 +397,7 @@ export const RUN_SPECS: Readonly<Record<string, RunSpec>> = {
       { args: [30], expected: 1346269 },
     ],
   },
+  ...LINEAR_SPECS,
+  ...STRUCTURE_SPECS,
+  ...SEARCH_SPECS,
 };
