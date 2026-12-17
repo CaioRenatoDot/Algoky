@@ -182,11 +182,13 @@ function CaseItem({
 export function RunResults({
   spec,
   state,
+  language,
   solved,
   onMarkSolved,
 }: {
   spec: RunSpec;
   state: RunState;
+  language: TemplateLanguage;
   solved: boolean;
   onMarkSolved: () => void;
 }) {
@@ -203,7 +205,11 @@ export function RunResults({
     return (
       <p className="flex items-center gap-2 text-sm text-muted" aria-live="polite">
         <Loader2 className="h-4 w-4 animate-spin" />
-        {state.phase === 'loading' ? 'Preparando o ambiente…' : 'Rodando os testes…'}
+        {state.phase === 'loading'
+          ? language === 'python'
+            ? 'Carregando o Python (alguns segundos, só na primeira vez)…'
+            : 'Preparando o ambiente…'
+          : 'Rodando os testes…'}
       </p>
     );
   }

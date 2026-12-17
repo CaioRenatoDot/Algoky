@@ -21,11 +21,13 @@ import { meRoutes } from './routes/me.ts';
 import { studyRoutes } from './routes/study.ts';
 
 const RUNNER_WORKER = /^\/assets\/runner\.worker-[\w-]+\.js$/;
-const RUNNER_CSP = [
-  "default-src 'none'",
-  "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'",
-  "connect-src 'none'",
-].join('; ');
+/** Só arquivos estáticos (o Pyodide) podem ser baixados; a API fica fora de alcance. */
+const runnerCsp = (origin: string) =>
+  [
+    "default-src 'none'",
+    "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'",
+    `connect-src ${origin}/assets/`,
+  ].join('; ');
 
 export interface AppContext {
   db: Database;
@@ -62,7 +64,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   // eval para rodar o código, mas não pode acessar a rede (nem a API com a sessão).
   app.addHook('onSend', async (request, reply, payload) => {
     if (RUNNER_WORKER.test(request.url.split('?')[0]!))
-      reply.header('content-security-policy', RUNNER_CSP);
+      reply.header('content-security-policy', runnerCsp(`${request.protocol}://${request.host}`));
     return payload;
   });
   await app.register(compress, { global: true, threshold: 1024 });

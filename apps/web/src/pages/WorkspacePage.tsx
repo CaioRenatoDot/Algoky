@@ -431,13 +431,14 @@ function Workspace({
                 <RunResults
                   spec={spec}
                   state={runner.state}
+                  language={language}
                   solved={state?.status === 'solved'}
                   onMarkSolved={() => setStatus('solved')}
                 />
               ) : (
                 <p className="text-sm text-muted">
-                  {LANG_LABEL[language]} ainda não roda no navegador. Troque para TypeScript para
-                  testar aqui.
+                  {LANG_LABEL[language]} ainda não roda no navegador. Troque para Python ou
+                  TypeScript para testar aqui.
                 </p>
               )}
             </div>

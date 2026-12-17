@@ -51,7 +51,7 @@ export interface RunSpec {
 }
 
 /** Linguagens que rodam no navegador. */
-export const RUNNABLE_LANGUAGES: readonly TemplateLanguage[] = ['typescript'];
+export const RUNNABLE_LANGUAGES: readonly TemplateLanguage[] = ['python', 'typescript'];
 
 /** Quantos casos aparecem como exemplo no enunciado. */
 export const EXAMPLE_COUNT = 2;

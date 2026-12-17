@@ -73,7 +73,8 @@ describe('CSP do executor de código', () => {
     expect(res.statusCode).toBe(200);
     const csp = res.headers['content-security-policy'];
     expect(csp).toContain("'unsafe-eval'");
-    expect(csp).toContain("connect-src 'none'");
+    expect(csp).toContain('connect-src http://localhost:80/assets/');
+    expect(csp).not.toMatch(/connect-src[^;]*'self'/);
   });
 
   it('o resto do site continua sem eval', async () => {
