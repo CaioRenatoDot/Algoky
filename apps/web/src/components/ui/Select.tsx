@@ -220,7 +220,7 @@ export function Select<T extends string>({
       {open && (
         <div
           className={clsx(
-            'absolute z-50 w-full min-w-[12rem] overflow-hidden rounded-xl border border-border bg-surface shadow-card animate-pop',
+            'absolute z-50 w-full min-w-[12rem] overflow-hidden rounded-xl border border-border bg-surface shadow-card animate-pop-in origin-top',
             placement === 'bottom'
               ? 'top-full mt-1.5 origin-top'
               : 'bottom-full mb-1.5 origin-bottom',

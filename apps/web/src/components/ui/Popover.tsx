@@ -79,8 +79,9 @@ export function Popover({
         id={id}
         hidden={!open}
         className={clsx(
-          'absolute top-full z-40 mt-2 rounded-xl border border-border bg-surface p-1.5 shadow-lg',
-          align === 'end' ? 'right-0' : 'left-0',
+          // a animação recomeça sempre que o painel deixa de ser hidden
+          'absolute top-full z-40 mt-2 animate-pop-in rounded-xl border border-border bg-surface p-1.5 shadow-lg',
+          align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left',
           panelClassName,
         )}
       >
