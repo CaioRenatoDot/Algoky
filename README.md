@@ -41,6 +41,7 @@ Estudar para entrevistas técnicas costuma falhar por dois motivos: **não saber
 | 🔥 **Gamificação**            | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas        |
 | 🧩 **Quiz de padrões**        | 57 enunciados curtos para treinar reconhecer o padrão certo, aberto sem conta                           |
 | 👀 **Visualizadores**         | Animações passo a passo dos 21 padrões (ponteiros, heap, trie, grafos, DP e mais), com entrada editável |
+| ▶️ **Rodar código**           | Enunciado próprio e testes rodando no navegador, isolados da página e sem acesso à rede                 |
 | 💡 **Dicas por problema**     | Três dicas progressivas para cada um dos 94 essenciais, reveladas uma de cada vez                       |
 | 🧩 **Templates**              | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                                     |
 | 🔎 **Busca rápida**           | Ctrl+K (⌘K no Mac) encontra qualquer problema, padrão, guia ou página                                   |
