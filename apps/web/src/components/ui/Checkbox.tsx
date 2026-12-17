@@ -35,7 +35,7 @@ export function Checkbox({
           className="peer absolute inset-0 cursor-pointer appearance-none rounded-[5px] border border-border-strong bg-surface transition-colors checked:border-accent-solid checked:bg-accent-solid hover:border-muted focus-visible:shadow-[0_0_0_3px_var(--accent-soft)] disabled:cursor-not-allowed"
         />
         <Check
-          className="pointer-events-none relative h-3 w-3 text-accent-fg opacity-0 transition-opacity peer-checked:opacity-100"
+          className="pointer-events-none relative h-3 w-3 text-accent-fg scale-50 opacity-0 transition-[opacity,transform] duration-150 ease-spring peer-checked:scale-100 peer-checked:opacity-100"
           strokeWidth={3.5}
         />
       </span>

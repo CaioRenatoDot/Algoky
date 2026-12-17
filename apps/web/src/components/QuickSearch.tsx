@@ -47,7 +47,7 @@ export default function QuickSearch() {
   const go = (item: SearchItem | undefined) => {
     if (!item) return;
     setQuickSearch(false);
-    void navigate(item.to);
+    void navigate(item.to, { viewTransition: true });
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -71,7 +71,7 @@ export default function QuickSearch() {
         setQuickSearch(false);
       }}
       onClick={(e) => e.target === dialog.current && setQuickSearch(false)}
-      className="mx-auto mt-[12dvh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-border bg-surface p-0 text-text shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+      className="mx-auto mt-[12dvh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-border bg-surface p-0 text-text shadow-2xl animate-dialog-in backdrop:animate-fade-in backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-center gap-3 border-b border-border px-4">
         <Search className="h-4 w-4 shrink-0 text-subtle" aria-hidden />
@@ -112,7 +112,7 @@ export default function QuickSearch() {
               onMouseMove={() => setActive(i)}
               onClick={() => go(item)}
               className={clsx(
-                'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm',
+                'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-100',
                 i === active && 'bg-surface-2',
               )}
             >

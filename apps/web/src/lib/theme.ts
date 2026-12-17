@@ -42,7 +42,15 @@ export function useTheme() {
     } catch {
       /* armazenamento indisponível: aplica só nesta sessão */
     }
-    apply(next);
+    // troca de tema em fade cruzado, onde há View Transitions
+    const root = document.documentElement;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply(next);
+    } else {
+      root.dataset.vt = 'theme';
+      const vt = document.startViewTransition(() => apply(next));
+      void vt.finished.finally(() => delete root.dataset.vt);
+    }
     listeners.forEach((l) => l());
   }, []);
   const resolved =

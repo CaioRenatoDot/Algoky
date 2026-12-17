@@ -31,6 +31,7 @@ import { LogoMark, Logo } from './Logo.tsx';
 import { Kbd, PageLoader } from './ui/Feedback.tsx';
 import { Popover } from './ui/Popover.tsx';
 import { ProgressBar, ProgressRing } from './ui/Progress.tsx';
+import { stagger } from '../lib/motion.ts';
 
 interface NavItem {
   to: string;
@@ -83,10 +84,33 @@ function sectionLabel(pathname: string): string {
   return [...MAIN, ...PRACTICE, ...ACCOUNT].find((n) => isActive(pathname, n.to))?.label ?? '';
 }
 
+/** Destaque do item ativo: o mesmo nome de transição faz ele deslizar entre links. */
+function NavPill() {
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-0 -z-10 rounded-lg bg-surface-2 [view-transition-name:nav-pill]"
+    />
+  );
+}
+
+function TabPill() {
+  return (
+    <span
+      aria-hidden
+      className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-accent [view-transition-name:tab-pill]"
+    />
+  );
+}
+
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="rounded-full bg-accent px-1.5 py-px text-[11px] font-semibold text-accent-fg tabular-nums">
+    // remonta quando o número muda, para dar um pulinho
+    <span
+      key={count}
+      className="animate-bump rounded-full bg-accent px-1.5 py-px text-[11px] font-semibold text-accent-fg tabular-nums"
+    >
       {count > 99 ? '99+' : count}
     </span>
   );
@@ -101,7 +125,11 @@ function StreakChip({ streak, activeToday }: { streak: number; activeToday: bool
       )}
       title={activeToday ? 'Você já estudou hoje' : 'Estude hoje para manter o streak'}
     >
-      <Flame className={clsx('h-4 w-4', activeToday && 'fill-current')} aria-hidden />
+      <Flame
+        key={String(activeToday)}
+        className={clsx('h-4 w-4', activeToday && 'animate-bump fill-current')}
+        aria-hidden
+      />
       <span className="sr-only">Streak de </span>
       {streak}
       <span className="sr-only"> dias</span>
@@ -118,12 +146,14 @@ function PracticeMenu({ pathname }: { pathname: string }) {
     <Popover
       triggerClassName={(open) =>
         clsx(
-          'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-          active || open ? 'bg-surface-2 text-text' : 'text-muted hover:text-text',
+          'relative isolate inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+          active || open ? 'text-text' : 'text-muted hover:text-text',
+          open && !active && 'bg-surface-2',
         )
       }
       trigger={(open) => (
         <>
+          {active && <NavPill />}
           Praticar
           <ChevronDown
             className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')}
@@ -137,6 +167,7 @@ function PracticeMenu({ pathname }: { pathname: string }) {
         <NavLink
           key={item.to}
           to={item.to}
+          viewTransition
           className={({ isActive: on }) =>
             clsx(
               'flex items-start gap-3 rounded-lg px-2.5 py-2.5 hover:bg-surface-2',
@@ -255,18 +286,20 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       aria-label="Mais opções"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 mt-auto w-full max-w-none rounded-t-2xl border-t border-border bg-bg p-0 text-text backdrop:bg-black/40 open:animate-fade-up lg:hidden"
+      className="dlg dlg-sheet m-0 mt-auto w-full max-w-none rounded-t-2xl border-t border-border bg-bg p-0 text-text backdrop:bg-black/40 lg:hidden"
     >
       <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2.5">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong" aria-hidden />
         <p className="text-[15px] font-semibold">Praticar</p>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          {PRACTICE.map((item) => (
+          {PRACTICE.map((item, i) => (
             <Link
               key={item.to}
               to={item.to}
+              viewTransition
               onClick={onClose}
-              className="flex flex-col gap-1.5 rounded-2xl border border-border bg-surface p-3.5 hover:border-border-strong"
+              style={stagger(i + 1)}
+              className="flex animate-rise flex-col gap-1.5 rounded-2xl border border-border bg-surface p-3.5 transition-[border-color,transform] hover:border-border-strong active:scale-[0.98]"
             >
               <item.icon className="h-5 w-5 text-accent" aria-hidden />
               <span className="text-sm font-semibold">{item.label}</span>
@@ -276,6 +309,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <Link
           to="/app/conquistas"
+          viewTransition
           onClick={onClose}
           className="mt-2 flex min-h-11 items-center gap-2.5 text-sm text-muted hover:text-text"
         >
@@ -296,9 +330,14 @@ export function AppShell() {
   return (
     <div className="min-h-dvh">
       {/* 56 px + 1 px de borda: o editor e os filtros fixos contam com essa altura. */}
-      <header className="sticky top-0 z-30 h-[57px] border-b border-border bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-30 h-[57px] border-b border-border bg-surface/90 backdrop-blur [view-transition-name:app-header]">
         <div className="flex h-full items-center gap-3 px-4 lg:gap-6 lg:px-6">
-          <Link to="/app" aria-label="Algoky, início" className="flex items-center gap-2.5">
+          <Link
+            to="/app"
+            viewTransition
+            aria-label="Algoky, início"
+            className="flex items-center gap-2.5"
+          >
             <span className="hidden lg:block">
               <Logo size="sm" />
             </span>
@@ -312,15 +351,21 @@ export function AppShell() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/app'}
+                viewTransition
                 className={({ isActive: on }) =>
                   clsx(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-                    on ? 'bg-surface-2 text-text' : 'text-muted hover:text-text',
+                    'relative isolate inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    on ? 'text-text' : 'text-muted hover:text-text',
                   )
                 }
               >
-                {item.label}
-                {item.to === '/app/revisao' && <CountBadge count={reviewsDue} />}
+                {({ isActive: on }) => (
+                  <>
+                    {on && <NavPill />}
+                    {item.label}
+                    {item.to === '/app/revisao' && <CountBadge count={reviewsDue} />}
+                  </>
+                )}
               </NavLink>
             ))}
             <PracticeMenu pathname={pathname} />
@@ -330,7 +375,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setQuickSearch(true)}
-              className="hidden items-center gap-2 rounded-lg border border-border bg-bg px-3 py-1.5 text-sm text-subtle hover:border-border-strong hover:text-text lg:flex xl:w-56"
+              className="pressable hidden items-center gap-2 rounded-lg border border-border bg-bg px-3 py-1.5 text-sm text-subtle hover:border-border-strong hover:text-text lg:flex xl:w-56"
             >
               <Search className="h-4 w-4" aria-hidden />
               Buscar
@@ -366,26 +411,35 @@ export function AppShell() {
       {/* Abas do celular */}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 [view-transition-name:app-tabs] border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {MAIN.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === '/app'}
+            viewTransition
             className={({ isActive: on }) =>
               clsx(
-                'relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium',
+                'group relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors',
                 on ? 'text-accent' : 'text-muted',
               )
             }
           >
-            <item.icon className="h-5 w-5" aria-hidden />
-            {item.label}
-            {item.to === '/app/revisao' && reviewsDue > 0 && (
-              <span className="absolute right-[calc(50%-18px)] top-1.5 h-2 w-2 rounded-full bg-accent">
-                <span className="sr-only">{reviewsDue} para hoje</span>
-              </span>
+            {({ isActive: on }) => (
+              <>
+                {on && <TabPill />}
+                <item.icon
+                  className="h-5 w-5 transition-transform duration-150 group-active:scale-90"
+                  aria-hidden
+                />
+                {item.label}
+                {item.to === '/app/revisao' && reviewsDue > 0 && (
+                  <span className="absolute right-[calc(50%-18px)] top-1.5 h-2 w-2 rounded-full bg-accent">
+                    <span className="sr-only">{reviewsDue} para hoje</span>
+                  </span>
+                )}
+              </>
             )}
           </NavLink>
         ))}
@@ -394,11 +448,15 @@ export function AppShell() {
           onClick={() => setMore(true)}
           aria-haspopup="dialog"
           className={clsx(
-            'flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium',
+            'group relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors',
             more || moreActive ? 'text-accent' : 'text-muted',
           )}
         >
-          <LayoutGrid className="h-5 w-5" aria-hidden />
+          {moreActive && <TabPill />}
+          <LayoutGrid
+            className="h-5 w-5 transition-transform duration-150 group-active:scale-90"
+            aria-hidden
+          />
           Mais
         </button>
       </nav>

@@ -7,7 +7,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium pressable disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap';
 const variants: Record<Variant, string> = {
   primary: 'bg-accent-solid text-accent-fg hover:bg-accent-solid-hover shadow-sm',
   secondary:
@@ -60,9 +60,18 @@ interface ButtonLinkProps extends LinkProps {
   icon?: ReactNode;
 }
 
-export function ButtonLink({ variant, size, icon, className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({
+  variant,
+  size,
+  icon,
+  className,
+  children,
+  viewTransition = true,
+  ...rest
+}: ButtonLinkProps) {
   return (
     <Link
+      viewTransition={viewTransition}
       className={buttonClass(variant, size, typeof className === 'string' ? className : undefined)}
       {...rest}
     >

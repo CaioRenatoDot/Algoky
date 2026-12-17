@@ -15,14 +15,22 @@ export function Spinner({ className }: { className?: string }) {
 
 export function PageLoader() {
   return (
-    <div className="grid min-h-[50vh] place-items-center">
+    // o atraso evita piscar o indicador em carregamentos rápidos
+    <div className="grid min-h-[50vh] animate-fade-in place-items-center [animation-delay:200ms]">
       <Spinner className="h-6 w-6" />
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={clsx('animate-pulse rounded-lg bg-surface-2', className)} />;
+  return (
+    <div className={clsx('relative overflow-hidden rounded-lg bg-surface-2', className)}>
+      <span
+        aria-hidden
+        className="absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-surface-3/70 to-transparent motion-reduce:hidden"
+      />
+    </div>
+  );
 }
 
 export function EmptyState({
@@ -39,9 +47,11 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={clsx('flex flex-col items-center px-6 py-12 text-center', className)}>
+    <div
+      className={clsx('flex animate-rise flex-col items-center px-6 py-12 text-center', className)}
+    >
       {icon && (
-        <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-surface-2 text-muted">
+        <div className="mb-4 grid h-12 w-12 animate-pop place-items-center rounded-2xl bg-surface-2 text-muted">
           {icon}
         </div>
       )}

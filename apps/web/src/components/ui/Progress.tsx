@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import type { CSSProperties } from 'react';
 
 export function ProgressBar({
   value,
@@ -24,11 +25,13 @@ export function ProgressBar({
       className={clsx('h-2 overflow-hidden rounded-full bg-surface-3', className)}
     >
       <div
+        // a largura vem de uma variável (não de style.width) para o
+        // @starting-style conseguir partir do zero na montagem
         className={clsx(
-          'h-full rounded-full transition-[width] duration-700 ease-out',
+          'h-full w-(--pct) rounded-full transition-[width] duration-700 ease-out-expo starting:w-0',
           barClassName,
         )}
-        style={{ width: `${pct}%` }}
+        style={{ '--pct': `${pct}%` } as CSSProperties}
       />
     </div>
   );
@@ -87,8 +90,11 @@ export function ProgressRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct)}
-          className={clsx('transition-[stroke-dashoffset] duration-700 ease-out', barClassName)}
+          style={{ '--off': c * (1 - pct), '--c': c } as CSSProperties}
+          className={clsx(
+            '[stroke-dashoffset:var(--off)] transition-[stroke-dashoffset] duration-700 ease-out-expo starting:[stroke-dashoffset:var(--c)]',
+            barClassName,
+          )}
         />
       </svg>
       {children && <div className="absolute inset-0 grid place-items-center">{children}</div>}
