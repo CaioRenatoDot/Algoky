@@ -2,7 +2,7 @@
  * Geradores de passos para os visualizadores de algoritmos. Funções puras:
  * recebem a entrada e devolvem a sequência completa de estados para animar.
  */
-export type CellTone = 'default' | 'window' | 'dim' | 'found' | 'active' | 'wall' | 'bad';
+export type CellTone = 'default' | 'window' | 'dim' | 'found' | 'active' | 'wall' | 'bad' | 'muted';
 export type CellValue = string | number;
 
 export interface VizStep {
@@ -25,7 +25,14 @@ export interface VizStep {
 export type VizLayout =
   | { type: 'row' }
   | { type: 'list' }
-  | { type: 'grid'; cols: number; rowLabels?: string[]; colLabels?: string[] }
+  | {
+      type: 'grid';
+      cols: number;
+      rowLabels?: string[];
+      colLabels?: string[];
+      /** Células menores, para grades largas. */
+      compact?: boolean;
+    }
   | { type: 'tree'; nodes: Array<{ x: number; depth: number; parent: number | null }> };
 
 export interface VizResult {

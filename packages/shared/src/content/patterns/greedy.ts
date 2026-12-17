@@ -5,6 +5,7 @@ export const greedy: Pattern = {
   name: 'Greedy',
   order: 17,
   tagline: 'A melhor escolha local, quando ela leva ao ótimo global.',
+  visualizer: 'greedy',
   description: [
     'Algoritmos gulosos tomam, a cada passo, a decisão que parece melhor naquele momento e nunca voltam atrás. Funcionam quando é possível provar que essa escolha nunca impede a solução ótima.',
     'A dificuldade não está no código, que costuma ser curto, mas em achar o critério certo e convencer-se de que ele está correto. Um bom teste é procurar um contraexemplo pequeno; se não achar, tente o argumento de troca: qualquer solução ótima pode ser transformada na gulosa sem piorar.',

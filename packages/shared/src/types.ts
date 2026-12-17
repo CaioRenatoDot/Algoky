@@ -42,7 +42,12 @@ export type VisualizerKind =
   | 'dp-2d'
   | 'linked-list'
   | 'heap'
-  | 'backtracking';
+  | 'backtracking'
+  | 'arrays-hashing'
+  | 'greedy'
+  | 'intervals'
+  | 'matrix-math'
+  | 'bit-manipulation';
 
 export interface PatternSignal {
   /** Frase curta que indica quando o padrão costuma ser a solução. */

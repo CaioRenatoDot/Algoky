@@ -5,6 +5,7 @@ export const bitManipulation: Pattern = {
   name: 'Bit Manipulation',
   order: 20,
   tagline: 'Operações direto nos bits: XOR, máscaras e deslocamentos.',
+  visualizer: 'bit-manipulation',
   description: [
     'Algumas propriedades dos bits viram soluções elegantes: `x ^ x = 0` e `x ^ 0 = x`, então o XOR de todos os elementos cancela os pares e deixa o único que sobra.',
     '`x & (x - 1)` apaga o bit 1 mais baixo, o que permite contar bits em O(número de uns). `x & -x` isola esse bit. Deslocamentos (`<<`, `>>`) multiplicam e dividem por potências de 2 e percorrem os bits um a um.',

@@ -5,6 +5,7 @@ export const intervals: Pattern = {
   name: 'Intervals',
   order: 11,
   tagline: 'Ordene pelo início e decida: sobrepõe ou não?',
+  visualizer: 'intervals',
   description: [
     'Problemas de intervalos quase sempre começam ordenando, pelo início (para mesclar) ou pelo fim (para escolher o máximo de intervalos sem sobreposição, de forma gulosa).',
     'Depois de ordenar, basta comparar cada intervalo com o último do resultado: se `atual.inicio <= ultimo.fim`, eles se sobrepõem e você estende o fim; senão, abre um intervalo novo.',
