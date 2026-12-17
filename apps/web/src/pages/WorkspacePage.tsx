@@ -18,7 +18,7 @@ import {
   Lightbulb,
   Timer,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { RichText } from '../components/RichText.tsx';
@@ -28,6 +28,7 @@ import { PageLoader } from '../components/ui/Feedback.tsx';
 import { Textarea } from '../components/ui/Field.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
 import { useMe, useProgress, useSaveDraft, useUpdateProblem } from '../lib/queries.ts';
+import { useAutosave, type AutosaveStatus } from '../lib/useAutosave.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
 
 const LANG_LABEL: Record<TemplateLanguage, string> = {
@@ -35,33 +36,8 @@ const LANG_LABEL: Record<TemplateLanguage, string> = {
   typescript: 'TypeScript',
   java: 'Java',
 };
-const SAVE_DELAY = 1000;
 
-/** Salva com atraso enquanto a pessoa digita; devolve o estado do salvamento. */
-function useAutosave(save: (value: string) => Promise<unknown>, initial: string) {
-  const [status, setStatus] = useState<'idle' | 'pending' | 'saving' | 'saved' | 'error'>('idle');
-  const last = useRef(initial);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const schedule = (value: string) => {
-    clearTimeout(timer.current);
-    if (value === last.current) return;
-    setStatus('pending');
-    timer.current = setTimeout(async () => {
-      setStatus('saving');
-      try {
-        await save(value);
-        last.current = value;
-        setStatus('saved');
-      } catch {
-        setStatus('error');
-      }
-    }, SAVE_DELAY);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return { status, schedule };
-}
-
-function SaveStatus({ status }: { status: ReturnType<typeof useAutosave>['status'] }) {
+function SaveStatus({ status }: { status: AutosaveStatus }) {
   const text = {
     idle: '',
     pending: 'Alterações não salvas',
@@ -156,7 +132,7 @@ function Workspace({
 
   const changeLanguage = (next: TemplateLanguage) => {
     setLanguage(next);
-    void saveDraft.mutateAsync({ slug, patch: { codeLanguage: next } });
+    saveDraft.mutate({ slug, patch: { codeLanguage: next } });
   };
   const insertTemplate = () => {
     const template = pattern.templates[language];
@@ -170,14 +146,6 @@ function Workspace({
     setTimeout(() => setCopied(false), 1500);
   };
   const setStatus = (status: ProblemStatus) => update.mutate({ slug, patch: { status } });
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = `${problem.title} · Algoky`;
-    return () => {
-      document.title = prev;
-    };
-  }, [problem.title]);
 
   return (
     <div className="flex min-h-[calc(100dvh-57px)] flex-col lg:h-dvh lg:min-h-0">

@@ -11,13 +11,18 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const payload = body === undefined ? undefined : JSON.stringify(body);
   let res: Response;
   try {
     res = await fetch(path, {
       method,
       credentials: 'same-origin',
       headers: body === undefined ? {} : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: payload,
+      // Deixa a requisição terminar mesmo se a aba estiver sendo fechada. O
+      // navegador só aceita corpos de até 64 KB nesse modo.
+      keepalive:
+        payload !== undefined && payload.length < 30_000 && document.visibilityState === 'hidden',
     });
   } catch {
     throw new ApiError(0, 'network', 'Sem conexão com o servidor. Verifique sua internet.');
