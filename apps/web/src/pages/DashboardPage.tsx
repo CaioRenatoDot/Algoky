@@ -3,9 +3,11 @@ import {
   PATTERNS_BY_ID,
   PROBLEMS,
   PROBLEMS_BY_SLUG,
+  WEAK_PATTERN_DAYS,
   leetcodeUrl,
   type Dashboard,
   type Difficulty,
+  type WeakPattern,
 } from '@algoky/shared';
 import { clsx } from 'clsx';
 import {
@@ -156,6 +158,41 @@ function NextProblem({ d, onOpen }: { d: Dashboard; onOpen: (slug: string) => vo
   );
 }
 
+/** Ex.: "Errei 3 e Difícil 2, em 8 revisões". */
+function weakSummary({ again, hard, reviews }: WeakPattern): string {
+  const parts = [again > 0 && `Errei ${again}`, hard > 0 && `Difícil ${hard}`].filter(Boolean);
+  return `${parts.join(' e ')}, em ${reviews} revisões`;
+}
+
+function WeakPatterns({ patterns }: { patterns: WeakPattern[] }) {
+  return (
+    <Card>
+      <CardHeader
+        title="Pontos fracos"
+        subtitle={`O que você mais esqueceu nas revisões dos últimos ${WEAK_PATTERN_DAYS} dias.`}
+      />
+      <ul className="px-3 pb-3 pt-2">
+        {patterns.map((p) => (
+          <li key={p.pattern}>
+            <Link
+              to={`/app/trilha/${p.pattern}`}
+              className="group flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2"
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium group-hover:text-accent">
+                  {patternName(p.pattern)}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted">{weakSummary(p)}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-subtle" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 const DIFF_BAR: Record<Difficulty, string> = {
   easy: 'bg-easy',
   medium: 'bg-medium',
@@ -272,7 +309,7 @@ export default function DashboardPage() {
                 <span className="font-medium text-success">Meta batida!</span>
               ) : (
                 <>
-                  Faltam{' '}
+                  {d.dailyGoal.target - d.dailyGoal.done === 1 ? 'Falta' : 'Faltam'}{' '}
                   <span className="font-semibold text-text">
                     {d.dailyGoal.target - d.dailyGoal.done}
                   </span>
@@ -306,7 +343,7 @@ export default function DashboardPage() {
           <div className="flex items-end justify-between gap-2">
             <div>
               <span className="text-4xl font-semibold tabular-nums">{d.reviewsDue}</span>
-              <span className="ml-2 text-muted">para hoje</span>
+              <span className="ml-2 text-muted">hoje</span>
             </div>
             {d.reviewsDue > 0 && (
               <ButtonLink to="/app/revisao" size="sm">
@@ -322,7 +359,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <CardHeader
               title="Constância"
@@ -371,7 +408,8 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
+          {d.weakPatterns.length > 0 && <WeakPatterns patterns={d.weakPatterns} />}
           <Card>
             <CardHeader
               title="Resolvidos"

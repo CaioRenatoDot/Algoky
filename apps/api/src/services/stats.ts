@@ -3,6 +3,7 @@ import {
   PATTERNS,
   PROBLEMS,
   PROBLEMS_BY_SLUG,
+  WEAK_PATTERN_DAYS,
   addDays,
   computeStreak,
   levelFromXp,
@@ -10,6 +11,7 @@ import {
   suggestNextProblem,
   toLocalDate,
   unlockedAchievements,
+  weakPatterns,
   type AchievementStats,
   type Dashboard,
   type HeatmapDay,
@@ -19,6 +21,7 @@ import {
   type LocalDate,
   type PatternProgress,
   type ProblemStatus,
+  type ReviewRating,
   type StreakInfo,
 } from '@algoky/shared';
 import type { Database } from '../db/database.ts';
@@ -146,6 +149,15 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
 
   const queue = reviewQueue(db, user, now);
 
+  const ratings = db
+    .prepare(
+      "SELECT slug, detail AS rating FROM activity WHERE user_id = ? AND type = 'review' AND local_date > ?",
+    )
+    .all(user.id, addDays(today, -WEAK_PATTERN_DAYS)) as Array<{
+    slug: string;
+    rating: ReviewRating;
+  }>;
+
   const recent = (
     db
       .prepare(
@@ -178,6 +190,7 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
     byPattern: PATTERNS.map(
       (p) => core.byPattern.get(p.id) ?? { pattern: p.id, total: 0, solved: 0, attempted: 0 },
     ),
+    weakPatterns: weakPatterns(ratings),
     heatmap,
     reviewsDue: queue.reviews.length,
     reviewsBacklog: queue.backlog,

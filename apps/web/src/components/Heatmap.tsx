@@ -1,5 +1,5 @@
 import { addDays, weekday, type HeatmapDay } from '@algoky/shared';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatLocalDate, plural } from '../lib/format.ts';
 
 const WEEKS = 53;
@@ -42,6 +42,12 @@ export function buildHeatmapGrid(days: HeatmapDay[], today: string): Cell[][] {
 export function Heatmap({ days, today }: { days: HeatmapDay[]; today: string }) {
   const weeks = useMemo(() => buildHeatmapGrid(days, today), [days, today]);
   const [hover, setHover] = useState<Cell | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Quando o ano não cabe na tela, abre nas semanas mais recentes.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
   const activeDays = days.filter((d) => d.count > 0).length;
   const total = days.reduce((s, d) => s + d.count, 0);
 
@@ -55,7 +61,7 @@ export function Heatmap({ days, today }: { days: HeatmapDay[]; today: string }) 
 
   return (
     <div>
-      <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">
+      <div ref={scroller} className="overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div
           className="relative inline-grid min-w-full gap-[3px]"
           style={{ gridTemplateColumns: `20px repeat(${WEEKS}, minmax(10px, 1fr))` }}
