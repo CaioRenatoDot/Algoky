@@ -1,6 +1,6 @@
 import { TEMPLATE_LANGUAGES, type TemplateLanguage, type User } from '@algoky/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Download, Monitor, Moon, Sun, Upload } from 'lucide-react';
+import { Check, Download, MonitorDown, Monitor, Moon, Sun, Upload } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ import { Segmented } from '../components/ui/Segmented.tsx';
 import { api, errorMessage } from '../lib/api.ts';
 import { keys, useMe, useUpdateSettings } from '../lib/queries.ts';
 import { useTheme, type ThemePreference } from '../lib/theme.ts';
+import { promptInstall, useInstallState } from '../pwa/register.ts';
 
 const LANG_LABEL: Record<TemplateLanguage, string> = {
   python: 'Python',
@@ -400,6 +401,35 @@ function DeleteAccount() {
   );
 }
 
+function InstallSetting() {
+  const state = useInstallState();
+  if (state === 'installed')
+    return (
+      <p className="flex items-center gap-2 text-sm">
+        <Check className="h-4 w-4 text-success" aria-hidden /> O Algoky já está instalado neste
+        aparelho.
+      </p>
+    );
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">
+        Abra o Algoky como um app, numa janela própria e com atalho na tela inicial. Padrões, guias
+        e execução de código funcionam mesmo sem internet.
+      </p>
+      {state === 'available' ? (
+        <Button type="button" variant="secondary" onClick={() => void promptInstall()}>
+          <MonitorDown className="h-4 w-4" aria-hidden /> Instalar o app
+        </Button>
+      ) : (
+        <p className="text-sm text-muted">
+          Se o botão de instalar não aparecer: no iPhone, toque em Compartilhar → “Adicionar à Tela
+          de Início”; nos outros navegadores, procure “Instalar app” no menu.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const { data: me } = useMe();
   if (!me) return <PageLoader />;
@@ -419,6 +449,9 @@ export default function SettingsPage() {
         </Section>
         <Section title="Aparência">
           <ThemeSetting />
+        </Section>
+        <Section title="Aplicativo">
+          <InstallSetting />
         </Section>
         <Section
           title="Seus dados"

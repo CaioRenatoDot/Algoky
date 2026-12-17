@@ -13,6 +13,8 @@ beforeAll(async () => {
     '<head><!-- meta:start --><title>Padrão</title><!-- meta:end --></head><div id="root"></div>',
   );
   writeFileSync(join(dir, 'favicon.svg'), '<svg/>');
+  writeFileSync(join(dir, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+  writeFileSync(join(dir, 'manifest.webmanifest'), '{"name":"Algoky"}');
   mkdirSync(join(dir, 'assets'));
   writeFileSync(join(dir, 'assets', 'runner.worker-AbC_1.js'), 'self.onmessage = null;');
   writeFileSync(join(dir, 'assets', 'index-XyZ.js'), 'console.log(1);');
@@ -64,6 +66,21 @@ describe('HTML por rota', () => {
     expect((await get('/robots.txt')).body).toContain('/sitemap.xml');
     expect((await get('/favicon.svg')).body).toBe('<svg/>');
     expect((await get('/assets/antigo.js')).statusCode).toBe(404);
+  });
+});
+
+describe('PWA', () => {
+  it('o service worker nunca fica em cache no navegador', async () => {
+    const res = await get('/sw.js');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toMatch(/javascript/);
+    expect(res.headers['cache-control']).toBe('no-cache');
+  });
+
+  it('serve o manifesto com o tipo certo', async () => {
+    const res = await get('/manifest.webmanifest');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toMatch(/application\/manifest\+json/);
   });
 });
 
