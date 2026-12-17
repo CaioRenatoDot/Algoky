@@ -22,6 +22,7 @@ export const dp2d: Pattern = {
     'Na mochila 0/1, iterar a capacidade na ordem errada',
   ],
   prerequisites: ['dp-1d'],
+  visualizer: 'dp-2d',
   templates: {
     python: `def lcs(a: str, b: str) -> int:
     m, n = len(a), len(b)

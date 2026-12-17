@@ -22,6 +22,7 @@ export const treesDfs: Pattern = {
     'Estouro de pilha em árvores degeneradas muito profundas',
   ],
   prerequisites: ['stack'],
+  visualizer: 'trees-dfs',
   templates: {
     python: `def diameter(root) -> int:
     best = 0
