@@ -1,11 +1,12 @@
 import { pageMeta } from '@algoky/shared';
 import { Suspense, lazy, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { OfflineNotice } from './OfflineNotice.tsx';
 import { isQuickSearchShortcut, setQuickSearch, useQuickSearchOpen } from '../lib/quickSearch.ts';
 
 const QuickSearch = lazy(() => import('./QuickSearch.tsx'));
 
-/** Raiz das rotas: título da aba e busca rápida, presentes em todas as páginas. */
+/** Raiz das rotas: título da aba, busca rápida e aviso de offline, presentes em todas as páginas. */
 export function RouteRoot() {
   const { pathname } = useLocation();
   const searching = useQuickSearchOpen();
@@ -27,6 +28,7 @@ export function RouteRoot() {
   return (
     <>
       <Outlet />
+      <OfflineNotice />
       {searching && (
         <Suspense fallback={null}>
           <QuickSearch />
