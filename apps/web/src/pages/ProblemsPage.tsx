@@ -66,7 +66,7 @@ export default function ProblemsPage() {
         description={`${PROBLEMS.length} problemas gratuitos do LeetCode, organizados por padrão. Você resolveu ${solved}.`}
       />
 
-      <div className="sticky top-[57px] z-20 -mx-4 mt-6 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3 lg:top-0">
+      <div className="sticky top-[57px] z-20 -mx-4 mt-6 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-3">
         <div className="grid gap-2 sm:grid-cols-[1fr_minmax(0,220px)_minmax(0,170px)]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
