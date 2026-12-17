@@ -26,6 +26,7 @@ const FocusPage = lazy(() => import('./pages/FocusPage.tsx'));
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage.tsx'));
 const QuizPage = lazy(() => import('./pages/QuizPage.tsx'));
 const AppQuizPage = lazy(() => import('./pages/AppQuizPage.tsx'));
+const MockInterviewPage = lazy(() => import('./pages/MockInterviewPage.tsx'));
 const PlanPage = lazy(() => import('./pages/PlanPage.tsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx'));
 
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
               { path: 'foco', element: <FocusPage /> },
               { path: 'quiz', element: <AppQuizPage /> },
               { path: 'plano', element: <PlanPage /> },
+              { path: 'simulado', element: <MockInterviewPage /> },
               { path: 'conquistas', element: <AchievementsPage /> },
               { path: 'configuracoes', element: <SettingsPage /> },
             ],

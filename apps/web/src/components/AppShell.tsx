@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import {
   Brain,
+  Briefcase,
   CalendarClock,
   Flame,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useDashboard, useLogout, useMe } from '../lib/queries.ts';
 import { QUICK_SEARCH_KEYS, setQuickSearch } from '../lib/quickSearch.ts';
 import { FocusWatcher } from './FocusWatcher.tsx';
+import { MockWatcher } from './MockWatcher.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { LogoMark, Logo } from './Logo.tsx';
 import { Kbd, PageLoader } from './ui/Feedback.tsx';
@@ -38,6 +40,7 @@ const NAV: NavItem[] = [
   { to: '/app/revisao', label: 'Revisão', icon: Brain, mobile: true },
   { to: '/app/foco', label: 'Foco', icon: Timer, mobile: true },
   { to: '/app/plano', label: 'Plano', icon: CalendarClock },
+  { to: '/app/simulado', label: 'Simulado', icon: Briefcase },
   { to: '/app/quiz', label: 'Quiz', icon: Puzzle },
   { to: '/app/conquistas', label: 'Conquistas', icon: Trophy },
   { to: '/app/configuracoes', label: 'Configurações', icon: Settings },
@@ -215,6 +218,7 @@ export function AppShell() {
       </main>
 
       <FocusWatcher />
+      <MockWatcher />
 
       {/* Navegação inferior mobile */}
       <nav

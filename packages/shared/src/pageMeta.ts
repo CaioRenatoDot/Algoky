@@ -49,6 +49,7 @@ const PRIVATE_TITLES: Record<string, string> = {
   '/app/foco': 'Foco',
   '/app/quiz': 'Quiz',
   '/app/plano': 'Plano de estudo',
+  '/app/simulado': 'Simulado de entrevista',
   '/app/conquistas': 'Conquistas',
   '/app/configuracoes': 'Configurações',
 };
