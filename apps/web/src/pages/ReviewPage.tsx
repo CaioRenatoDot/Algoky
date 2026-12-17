@@ -10,7 +10,9 @@ import {
 import { clsx } from 'clsx';
 import { Brain, CalendarCheck, ExternalLink, Eye, PartyPopper } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { Page, PageHeader } from '../components/AppShell.tsx';
+import { CodeBlock } from '../components/CodeBlock.tsx';
 import { RichText } from '../components/RichText.tsx';
 import { DifficultyBadge } from '../components/ui/Badge.tsx';
 import { Button, ButtonLink, buttonClass } from '../components/ui/Button.tsx';
@@ -85,6 +87,7 @@ function NothingDue() {
 function ReviewSession({ initial }: { initial: DueReview[] }) {
   const { data: dash } = useDashboard();
   const review = useReview();
+  const { data: progress } = useProgress();
   const [queue] = useState(initial); // fila congelada no início da sessão
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -93,6 +96,9 @@ function ReviewSession({ initial }: { initial: DueReview[] }) {
   const current = queue[index];
   const problem = current ? PROBLEMS_BY_SLUG.get(current.slug) : undefined;
   const pattern = problem ? PATTERNS_BY_ID.get(problem.pattern) : undefined;
+  // Do progresso, e não da fila congelada: inclui o que acabou de ser editado.
+  const state = current ? progress?.get(current.slug) : undefined;
+  const notes = state?.notes ?? current?.notes;
   const today = dash?.today;
   const previews = current && today ? previewIntervals(current.card, today) : null;
 
@@ -212,9 +218,9 @@ function ReviewSession({ initial }: { initial: DueReview[] }) {
               </div>
               <div className="rounded-xl border border-border p-5">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">Suas notas</p>
-                {current.notes ? (
+                {notes ? (
                   <p className="mt-2 whitespace-pre-wrap font-mono text-[13px] leading-relaxed">
-                    {current.notes}
+                    {notes}
                   </p>
                 ) : (
                   <p className="mt-2 text-sm text-muted">
@@ -223,6 +229,22 @@ function ReviewSession({ initial }: { initial: DueReview[] }) {
                   </p>
                 )}
               </div>
+              {state?.code.trim() && (
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                      Seu código
+                    </p>
+                    <Link
+                      to={`/app/problemas/${current.slug}`}
+                      className="text-sm font-medium text-accent hover:underline"
+                    >
+                      Abrir no editor
+                    </Link>
+                  </div>
+                  <CodeBlock code={state.code} language={state.codeLanguage ?? 'python'} />
+                </div>
+              )}
               <div className="rounded-xl bg-surface-2 p-5 text-sm">
                 <p className="font-medium">Sinais do padrão</p>
                 <ul className="mt-2 space-y-1 text-muted">
