@@ -1,9 +1,10 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { createHash } from 'node:crypto';
 import { createReadStream, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { compression } from 'vite-plugin-compression2';
 
@@ -48,17 +49,57 @@ function pyodide(): Plugin {
   };
 }
 
+/**
+ * Gera o service worker (/sw.js) no build: compila src/pwa/sw.ts e injeta a
+ * versão do deploy e a lista de JS/CSS para guardar na instalação (o Pyodide
+ * fica de fora: só é baixado, e guardado, quando alguém roda Python).
+ */
+function serviceWorker(): Plugin {
+  const MARK = '__ALGOKY_BUILD__';
+  return {
+    name: 'algoky-sw',
+    apply: 'build',
+    buildStart() {
+      this.emitFile({
+        type: 'chunk',
+        id: resolve(import.meta.dirname, 'src/pwa/sw.ts'),
+        fileName: 'sw.js',
+      });
+    },
+    generateBundle(_options, bundle) {
+      const sw = bundle['sw.js'];
+      if (sw?.type !== 'chunk' || !sw.code.includes(MARK))
+        return this.error('sw.js sem o marcador de build');
+      if (sw.imports.length) return this.error('sw.js não pode importar outros chunks');
+      const assets = Object.keys(bundle)
+        .filter(
+          (f) =>
+            f.startsWith('assets/') && !f.startsWith('assets/pyodide-') && /\.(js|css)$/.test(f),
+        )
+        .sort()
+        .map((f) => `/${f}`);
+      const version = createHash('sha256').update(assets.join()).digest('hex').slice(0, 12);
+      // O marcador está dentro de uma string JS: injeta o JSON já escapado para ela.
+      sw.code = sw.code.replace(
+        MARK,
+        JSON.stringify(JSON.stringify({ version, assets })).slice(1, -1),
+      );
+    },
+  };
+}
+
 export default defineConfig({
   define: { __PYODIDE_VERSION__: JSON.stringify(PYODIDE_VERSION) },
   plugins: [
     react(),
     pyodide(),
+    serviceWorker(),
     tailwindcss(),
     // Gera .br e .gz no build; a API serve as versões pré-comprimidas.
     compression({
       algorithms: ['brotliCompress', 'gzip'],
       // O padrão não inclui .wasm, que é a maior parte do Python (≈ 9,6 MB → ≈ 2,5 MB).
-      include: [/\.(html|xml|css|json|js|mjs|svg|txt|wasm)$/],
+      include: [/\.(html|xml|css|json|js|mjs|svg|txt|wasm|webmanifest)$/],
     }),
   ],
   server: {
