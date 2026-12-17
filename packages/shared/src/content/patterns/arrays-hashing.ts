@@ -5,6 +5,7 @@ export const arraysHashing: Pattern = {
   name: 'Arrays & Hashing',
   order: 1,
   tagline: 'Troque espaço por tempo: lembre do que já viu em O(1).',
+  visualizer: 'arrays-hashing',
   description: [
     'Muitos problemas de array ficam lineares quando você guarda informação já vista numa estrutura de busca O(1): um hash set para existência ou um hash map para contagem, índice ou agrupamento.',
     'A pergunta-chave é: "o que eu precisaria saber sobre os elementos anteriores para responder sobre o atual?". Essa informação é o que vai no mapa.',

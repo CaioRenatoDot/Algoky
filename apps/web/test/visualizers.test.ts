@@ -14,6 +14,14 @@ import {
   type TreeNode,
 } from '../src/components/visualizer/treeSteps.ts';
 import {
+  jumpGameSteps,
+  mergeIntervalsSteps,
+  parseIntervals,
+  singleNumberSteps,
+  spiralSteps,
+  twoSumHashSteps,
+} from '../src/components/visualizer/classicSteps.ts';
+import {
   kthLargestSteps,
   nQueensSteps,
   reverseListSteps,
@@ -254,5 +262,90 @@ describe('visualizador: N rainhas', () => {
     }
     // A primeira solução de 4 rainhas, na ordem de busca, é [1, 3, 0, 2].
     expect(fact(nQueensSteps(4), 'backtracks')).not.toBe('0');
+  });
+});
+
+describe('visualizador: two sum com hash map', () => {
+  it('acha um par válido sempre que ele existe', () => {
+    times(50, () => {
+      const nums = randomArray(rand(9), -5, 9);
+      const target = rand(15) - 5;
+      const exists = nums.some((x, i) => nums.some((y, j) => i < j && x + y === target));
+      const r = twoSumHashSteps(nums, target);
+      const found = toned(r, 'found');
+      expect(found.length === 2).toBe(exists);
+      if (exists) expect(nums[found[0]!]! + nums[found[1]!]!).toBe(target);
+    });
+  });
+});
+
+describe('visualizador: jump game', () => {
+  it('concorda com a programação dinâmica', () => {
+    times(80, () => {
+      const nums = randomArray(1 + rand(8), 0, 3);
+      const ok = nums.map(() => false);
+      ok[0] = true;
+      nums.forEach((x, i) => {
+        if (ok[i]) for (let j = i + 1; j <= i + x && j < nums.length; j++) ok[j] = true;
+      });
+      const msg = last(jumpGameSteps(nums)).message;
+      expect(msg.includes('não dá')).toBe(!ok.at(-1));
+    });
+  });
+});
+
+describe('visualizador: mesclar intervalos', () => {
+  it('concorda com a fusão de referência', () => {
+    times(50, () => {
+      const input = Array.from({ length: 1 + rand(6) }, (): [number, number] => {
+        const a = rand(16);
+        return [a, Math.min(15, a + rand(5))];
+      });
+      const ref: Array<[number, number]> = [];
+      for (const [s, e] of [...input].sort((a, b) => a[0] - b[0])) {
+        const top = ref.at(-1);
+        if (top && s <= top[1]) top[1] = Math.max(top[1], e);
+        else ref.push([s, e]);
+      }
+      expect(fact(mergeIntervalsSteps(input), 'resultado')).toBe(
+        ref.map(([s, e]) => `[${s},${e}]`).join(' '),
+      );
+    });
+  });
+
+  it('lê pares em vários formatos', () => {
+    expect(parseIntervals('[1,3],[6,2] 20-30')).toEqual([
+      [1, 3],
+      [2, 6],
+      [15, 15],
+    ]);
+  });
+});
+
+describe('visualizador: espiral', () => {
+  it('visita cada célula uma vez, na ordem da espiral', () => {
+    for (let rows = 1; rows <= 6; rows++)
+      for (let cols = 1; cols <= 6; cols++) {
+        const grid = Array.from({ length: rows }, (_, r) =>
+          Array.from({ length: cols }, (_, c) => r * cols + c + 1),
+        );
+        const ref: number[] = [];
+        while (grid.length) {
+          ref.push(...grid.shift()!);
+          // gira o resto no sentido anti-horário
+          const rotated = grid[0]?.map((_, c) => grid.map((row) => row[c]!)).reverse() ?? [];
+          grid.splice(0, grid.length, ...rotated);
+        }
+        expect(last(spiralSteps(rows, cols)).strip!.items).toEqual(ref);
+      }
+  });
+});
+
+describe('visualizador: xor', () => {
+  it('o acumulado é o XOR de todos', () => {
+    times(30, () => {
+      const nums = randomArray(1 + rand(7), 0, 127);
+      expect(fact(singleNumberSteps(nums), 'xor')).toBe(String(nums.reduce((a, b) => a ^ b, 0)));
+    });
   });
 });

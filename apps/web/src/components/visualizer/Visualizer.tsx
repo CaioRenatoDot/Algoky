@@ -14,6 +14,14 @@ import {
   twoPointerSteps,
   type VizResult,
 } from './steps.ts';
+import {
+  jumpGameSteps,
+  mergeIntervalsSteps,
+  parseIntervals,
+  singleNumberSteps,
+  spiralSteps,
+  twoSumHashSteps,
+} from './classicSteps.ts';
 import { kthLargestSteps, nQueensSteps, reverseListSteps } from './structSteps.ts';
 import { parseTree, treeBfsSteps, treeDfsSteps } from './treeSteps.ts';
 import { VizCanvas } from './VizCanvas.tsx';
@@ -114,6 +122,43 @@ const CONFIG: Record<VisualizerKind, VizConfig> = {
     title: 'N rainhas',
     main: { label: 'Tamanho do tabuleiro (4 a 6)', initial: '4' },
     compute: (a) => nQueensSteps(toNumber(a)),
+  },
+  'arrays-hashing': {
+    title: 'Two Sum com hash map',
+    main: { label: 'Array', initial: '3, 8, 11, 2, 7, 15' },
+    extra: { label: 'Alvo', initial: '9', numeric: true },
+    compute: (a, b) => twoSumHashSteps(parseNumbers(a, 12), toNumber(b)),
+  },
+  greedy: {
+    title: 'Jump Game',
+    main: {
+      label: 'Saltos máximos',
+      initial: '1, 2, 0, 1, 3, 0, 1',
+      hint: 'Teste 3, 2, 1, 0, 4 para ver o alcance travar.',
+    },
+    compute: (a) => jumpGameSteps(parseNumbers(a, 12).map((x) => Math.max(0, Math.trunc(x)))),
+  },
+  intervals: {
+    title: 'Mesclar intervalos',
+    main: {
+      label: 'Intervalos',
+      initial: '1-3, 8-10, 2-6, 12-14, 9-11',
+      hint: 'Pares início-fim com valores de 0 a 15. Até 6 intervalos.',
+    },
+    compute: (a) => mergeIntervalsSteps(parseIntervals(a)),
+  },
+  'matrix-math': {
+    title: 'Percurso em espiral',
+    main: { label: 'Linhas × colunas (até 6 × 6)', initial: '4 x 5' },
+    compute: (a) => {
+      const [rows = 1, cols = 1] = (a.match(/\d+/g) ?? []).map(Number);
+      return spiralSteps(rows, cols);
+    },
+  },
+  'bit-manipulation': {
+    title: 'Número sem par com XOR',
+    main: { label: 'Números', initial: '4, 1, 2, 1, 2', hint: 'Até 7 números de 0 a 127.' },
+    compute: (a) => singleNumberSteps(parseNumbers(a, 7)),
   },
 };
 

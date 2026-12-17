@@ -5,6 +5,7 @@ export const matrixMath: Pattern = {
   name: 'Matriz & Matemática',
   order: 21,
   tagline: 'Índices bem controlados e um pouco de matemática.',
+  visualizer: 'matrix-math',
   description: [
     'Problemas de matriz testam controle de índices: percorrer em espiral, rotacionar in-place, marcar linhas e colunas. Vale definir limites (top, bottom, left, right) e encolhê-los a cada volta.',
     'Rotacionar 90° no sentido horário equivale a transpor e depois inverter cada linha. Para economizar espaço, use a primeira linha/coluna da própria matriz como marcador.',
