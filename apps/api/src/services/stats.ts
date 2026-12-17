@@ -2,12 +2,14 @@ import {
   ACHIEVEMENTS,
   PATTERNS,
   PROBLEMS,
+  PLAN_RECENT_DAYS,
   PROBLEMS_BY_SLUG,
   WEAK_PATTERN_DAYS,
   addDays,
   computeStreak,
   levelFromXp,
   progressByPattern,
+  studyPlan,
   suggestNextProblem,
   toLocalDate,
   unlockedAchievements,
@@ -158,6 +160,32 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
     rating: ReviewRating;
   }>;
 
+  const plan = user.planDate
+    ? (() => {
+        const solves = db
+          .prepare(
+            `SELECT COUNT(DISTINCT CASE WHEN local_date = ? THEN slug END) AS today,
+                    COUNT(DISTINCT slug) AS recent
+             FROM activity WHERE user_id = ? AND type = 'solve' AND local_date > ?`,
+          )
+          .get(today, user.id, addDays(today, -PLAN_RECENT_DAYS)) as {
+          today: number;
+          recent: number;
+        };
+        return studyPlan({
+          settings: {
+            targetDate: user.planDate,
+            scope: user.planScope,
+            daysPerWeek: user.planDaysPerWeek,
+          },
+          today,
+          statuses: core.statuses,
+          solvedToday: solves.today,
+          solvedRecently: solves.recent,
+        });
+      })()
+    : null;
+
   const recent = (
     db
       .prepare(
@@ -191,6 +219,7 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
       (p) => core.byPattern.get(p.id) ?? { pattern: p.id, total: 0, solved: 0, attempted: 0 },
     ),
     weakPatterns: weakPatterns(ratings),
+    plan,
     heatmap,
     reviewsDue: queue.reviews.length,
     reviewsBacklog: queue.backlog,

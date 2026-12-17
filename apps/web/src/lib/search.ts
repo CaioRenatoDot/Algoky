@@ -24,6 +24,7 @@ const APP_PAGES: Array<[title: string, to: string, extra?: string]> = [
   ['Revisão', '/app/revisao', 'revisar'],
   ['Foco', '/app/foco', 'timer pomodoro'],
   ['Quiz: qual é o padrão?', '/app/quiz', 'treino reconhecer'],
+  ['Plano de estudo', '/app/plano', 'entrevista data meta cronograma'],
   ['Conquistas', '/app/conquistas'],
   ['Configurações', '/app/configuracoes', 'tema senha meta perfil'],
 ];

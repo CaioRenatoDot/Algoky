@@ -1,4 +1,10 @@
-import { ACTIVITY_TYPES, PROBLEM_STATUSES, TEMPLATE_LANGUAGES, isLocalDate } from '@algoky/shared';
+import {
+  ACTIVITY_TYPES,
+  PLAN_SCOPES,
+  PROBLEM_STATUSES,
+  TEMPLATE_LANGUAGES,
+  isLocalDate,
+} from '@algoky/shared';
 import { z } from 'zod';
 import { transaction, type Database } from '../db/database.ts';
 import type { User } from './users.ts';
@@ -17,6 +23,9 @@ export const exportSchema = z.object({
     dailyGoal: z.number().int().min(1).max(20),
     // Ausente em backups antigos: nesse caso, mantém o limite atual da conta.
     reviewLimit: z.number().int().min(1).max(100).nullable().optional(),
+    planDate: localDate.nullable().optional(),
+    planScope: z.enum(PLAN_SCOPES).optional(),
+    planDaysPerWeek: z.number().int().min(1).max(7).optional(),
     preferredLanguage: z.enum(TEMPLATE_LANGUAGES),
     leetcodeUsername: z.string().max(40).nullable(),
   }),
@@ -76,6 +85,9 @@ export function exportUserData(db: Database, user: User, now = new Date()): Expo
       timezone: user.timezone,
       dailyGoal: user.dailyGoal,
       reviewLimit: user.reviewLimit,
+      planDate: user.planDate,
+      planScope: user.planScope,
+      planDaysPerWeek: user.planDaysPerWeek,
       preferredLanguage: user.preferredLanguage,
       leetcodeUsername: user.leetcodeUsername,
     },
@@ -152,12 +164,15 @@ export function importUserData(db: Database, user: User, data: ExportData): void
     }
     const s = data.settings;
     db.prepare(
-      'UPDATE users SET display_name = ?, timezone = ?, daily_goal = ?, review_limit = ?, preferred_language = ?, leetcode_username = ? WHERE id = ?',
+      'UPDATE users SET display_name = ?, timezone = ?, daily_goal = ?, review_limit = ?, plan_date = ?, plan_scope = ?, plan_days_per_week = ?, preferred_language = ?, leetcode_username = ? WHERE id = ?',
     ).run(
       s.displayName,
       s.timezone,
       s.dailyGoal,
       s.reviewLimit === undefined ? user.reviewLimit : s.reviewLimit,
+      s.planDate === undefined ? user.planDate : s.planDate,
+      s.planScope ?? user.planScope,
+      s.planDaysPerWeek ?? user.planDaysPerWeek,
       s.preferredLanguage,
       s.leetcodeUsername,
       user.id,

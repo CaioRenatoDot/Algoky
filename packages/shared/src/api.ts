@@ -4,6 +4,7 @@
  */
 import type { LevelInfo, StreakInfo } from './gamification.ts';
 import type { PatternProgress } from './roadmap.ts';
+import type { PlanScope, StudyPlan } from './studyPlan.ts';
 import type { WeakPattern } from './weakPatterns.ts';
 import type {
   ActivityType,
@@ -21,6 +22,10 @@ export interface User {
   dailyGoal: number;
   /** Máximo de revisões sugeridas por dia; null = sem limite. */
   reviewLimit: number | null;
+  /** Data da entrevista; null = sem plano de estudo. */
+  planDate: LocalDate | null;
+  planScope: PlanScope;
+  planDaysPerWeek: number;
   preferredLanguage: TemplateLanguage;
   leetcodeUsername: string | null;
   createdAt: string;
@@ -108,6 +113,8 @@ export interface Dashboard {
   /** Padrões mais esquecidos nas revisões recentes, do pior para o melhor. */
   weakPatterns: WeakPattern[];
   heatmap: HeatmapDay[];
+  /** Plano de estudo de hoje, se houver data definida. */
+  plan: StudyPlan | null;
   /** Revisões sugeridas para hoje, já com o limite diário aplicado. */
   reviewsDue: number;
   /** Revisões vencidas que ficaram fora do limite de hoje. */

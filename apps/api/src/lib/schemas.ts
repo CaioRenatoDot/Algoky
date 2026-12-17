@@ -2,6 +2,8 @@ import {
   PROBLEM_STATUSES,
   REVIEW_RATINGS,
   TEMPLATE_LANGUAGES,
+  PLAN_SCOPES,
+  isLocalDate,
   isValidTimeZone,
 } from '@algoky/shared';
 import { z } from 'zod';
@@ -36,6 +38,9 @@ export const settingsBody = z
     timezone,
     dailyGoal: z.number().int().min(1).max(20),
     reviewLimit: z.number().int().min(1).max(100).nullable(),
+    planDate: z.string().refine(isLocalDate, 'Data inválida.').nullable(),
+    planScope: z.enum(PLAN_SCOPES),
+    planDaysPerWeek: z.number().int().min(1).max(7),
     preferredLanguage: z.enum(TEMPLATE_LANGUAGES),
     leetcodeUsername: z
       .string()

@@ -100,6 +100,32 @@ describe('revisões e foco', () => {
   });
 });
 
+describe('plano de estudo', () => {
+  it('aparece no painel quando há data e valida os campos', async () => {
+    expect((await client.get('/api/dashboard')).json().plan).toBeNull();
+    for (const bad of [{ planDate: '2027-02-30' }, { planDaysPerWeek: 0 }, { planScope: 'x' }])
+      expect((await client.patch('/api/me/settings', bad)).statusCode).toBe(400);
+
+    await client.patch('/api/me/settings', {
+      planDate: '2099-01-01',
+      planScope: 'all',
+      planDaysPerWeek: 3,
+    });
+    await client.patch('/api/progress/two-sum', { status: 'solved' });
+    const { plan } = (await client.get('/api/dashboard')).json();
+    expect(plan).toMatchObject({
+      targetDate: '2099-01-01',
+      scope: 'all',
+      solved: 1,
+      solvedToday: 1,
+    });
+    expect(plan.todayProblems).not.toContain('two-sum');
+
+    await client.patch('/api/me/settings', { planDate: null });
+    expect((await client.get('/api/dashboard')).json().plan).toBeNull();
+  });
+});
+
 describe('dashboard', () => {
   it('agrega totais, meta diária, heatmap, sugestão e conquistas', async () => {
     await client.patch('/api/progress/two-sum', { status: 'solved' });

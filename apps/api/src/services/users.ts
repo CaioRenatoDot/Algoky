@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { TemplateLanguage, User } from '@algoky/shared';
+import type { PlanScope, TemplateLanguage, User } from '@algoky/shared';
 import type { Database } from '../db/database.ts';
 
 export type { User };
@@ -12,6 +12,9 @@ interface UserRow {
   timezone: string;
   daily_goal: number;
   review_limit: number | null;
+  plan_date: string | null;
+  plan_scope: PlanScope;
+  plan_days_per_week: number;
   preferred_language: TemplateLanguage;
   leetcode_username: string | null;
   created_at: string;
@@ -24,6 +27,9 @@ const toUser = (r: UserRow): User => ({
   timezone: r.timezone,
   dailyGoal: r.daily_goal,
   reviewLimit: r.review_limit,
+  planDate: r.plan_date,
+  planScope: r.plan_scope,
+  planDaysPerWeek: r.plan_days_per_week,
   preferredLanguage: r.preferred_language,
   leetcodeUsername: r.leetcode_username,
   createdAt: r.created_at,
@@ -73,6 +79,9 @@ export type SettingsPatch = Partial<
     | 'timezone'
     | 'dailyGoal'
     | 'reviewLimit'
+    | 'planDate'
+    | 'planScope'
+    | 'planDaysPerWeek'
     | 'preferredLanguage'
     | 'leetcodeUsername'
   >
@@ -83,6 +92,9 @@ const SETTINGS_COLUMNS: Record<keyof SettingsPatch, string> = {
   timezone: 'timezone',
   dailyGoal: 'daily_goal',
   reviewLimit: 'review_limit',
+  planDate: 'plan_date',
+  planScope: 'plan_scope',
+  planDaysPerWeek: 'plan_days_per_week',
   preferredLanguage: 'preferred_language',
   leetcodeUsername: 'leetcode_username',
 };
