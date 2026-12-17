@@ -19,12 +19,28 @@ const CONFIDENCE = [
   { value: 5, label: 'Fácil demais' },
 ];
 
-/** Remonta o conteúdo a cada problema aberto, para o rascunho de notas começar do valor salvo. */
+/**
+ * Remonta o conteúdo a cada problema aberto, para o rascunho de notas começar
+ * do valor salvo. Ao fechar, mantém o último problema na tela enquanto o
+ * painel desliza para fora.
+ */
 export function ProblemDrawer({ slug, onClose }: { slug: string | null; onClose: () => void }) {
-  return <ProblemDrawerContent key={slug ?? ''} slug={slug} onClose={onClose} />;
+  const [shown, setShown] = useState(slug);
+  if (slug && slug !== shown) setShown(slug);
+  return (
+    <ProblemDrawerContent key={shown ?? ''} slug={shown} open={slug !== null} onClose={onClose} />
+  );
 }
 
-function ProblemDrawerContent({ slug, onClose }: { slug: string | null; onClose: () => void }) {
+function ProblemDrawerContent({
+  slug,
+  open,
+  onClose,
+}: {
+  slug: string | null;
+  open: boolean;
+  onClose: () => void;
+}) {
   const problem = slug ? PROBLEMS_BY_SLUG.get(slug) : undefined;
   const { data: progress } = useProgress();
   const { data: dash } = useDashboard();
@@ -63,7 +79,7 @@ function ProblemDrawerContent({ slug, onClose }: { slug: string | null; onClose:
 
   return (
     <Drawer
-      open={!!slug}
+      open={open}
       onClose={close}
       title={
         <div>
