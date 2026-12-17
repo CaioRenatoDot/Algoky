@@ -24,6 +24,8 @@ const ProblemsPage = lazy(() => import('./pages/ProblemsPage.tsx'));
 const ReviewPage = lazy(() => import('./pages/ReviewPage.tsx'));
 const FocusPage = lazy(() => import('./pages/FocusPage.tsx'));
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage.tsx'));
+const QuizPage = lazy(() => import('./pages/QuizPage.tsx'));
+const AppQuizPage = lazy(() => import('./pages/AppQuizPage.tsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx'));
 
 export const router = createBrowserRouter([
@@ -39,6 +41,7 @@ export const router = createBrowserRouter([
       { path: '/guias', element: <GuidesIndexPage /> },
       { path: '/guias/:slug', element: <GuidePage /> },
       { path: '/big-o', element: <BigOPage /> },
+      { path: '/quiz', element: <QuizPage /> },
       {
         element: <RedirectIfAuthed />,
         children: [
@@ -60,6 +63,7 @@ export const router = createBrowserRouter([
               { path: 'problemas/:slug', element: <WorkspacePage /> },
               { path: 'revisao', element: <ReviewPage /> },
               { path: 'foco', element: <FocusPage /> },
+              { path: 'quiz', element: <AppQuizPage /> },
               { path: 'conquistas', element: <AchievementsPage /> },
               { path: 'configuracoes', element: <SettingsPage /> },
             ],

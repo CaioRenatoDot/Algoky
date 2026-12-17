@@ -29,7 +29,8 @@ const EXAMPLES: Array<{ text: string; pattern: string }> = [
   { text: 'Conte o número de [ilhas] em uma [grade] de terra e água.', pattern: 'graphs' },
 ];
 
-function Statement({ text, reveal }: { text: string; reveal: boolean }) {
+/** Enunciado com os [sinais] marcados; o destaque aparece quando `reveal` liga. */
+export function Statement({ text, reveal }: { text: string; reveal: boolean }) {
   return (
     <>
       {text.split(/(\[[^\]]+\])/g).map((part, i) =>

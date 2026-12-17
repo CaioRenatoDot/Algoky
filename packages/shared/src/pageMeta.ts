@@ -29,6 +29,10 @@ const PUBLIC_PAGES: Record<string, [title: string, description: string]> = {
     'Guias de estudo · Algoky',
     'Como resolver um problema, montar um plano, revisar e se sair bem na entrevista.',
   ],
+  '/quiz': [
+    'Quiz: qual é o padrão? · Algoky',
+    'Leia enunciados curtos de problemas clássicos e treine reconhecer o padrão que resolve cada um.',
+  ],
   '/big-o': [
     'Referência de Big-O · Algoky',
     'Complexidade de tempo e espaço das principais estruturas de dados e algoritmos.',
@@ -43,6 +47,7 @@ const PRIVATE_TITLES: Record<string, string> = {
   '/app/problemas': 'Problemas',
   '/app/revisao': 'Revisão',
   '/app/foco': 'Foco',
+  '/app/quiz': 'Quiz',
   '/app/conquistas': 'Conquistas',
   '/app/configuracoes': 'Configurações',
 };
