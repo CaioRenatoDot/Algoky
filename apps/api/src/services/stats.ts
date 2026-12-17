@@ -22,6 +22,7 @@ import {
   type StreakInfo,
 } from '@algoky/shared';
 import type { Database } from '../db/database.ts';
+import { reviewQueue } from './progress.ts';
 import type { User } from './users.ts';
 
 export const HEATMAP_DAYS = 371; // 53 semanas
@@ -143,9 +144,7 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
     )
     .all(user.id, addDays(today, -(HEATMAP_DAYS - 1)), today) as unknown as HeatmapDay[];
 
-  const { due } = db
-    .prepare('SELECT COUNT(*) AS due FROM review_cards WHERE user_id = ? AND due_date <= ?')
-    .get(user.id, today) as { due: number };
+  const queue = reviewQueue(db, user, now);
 
   const recent = (
     db
@@ -180,7 +179,8 @@ export function dashboard(db: Database, user: User, now = new Date()): Dashboard
       (p) => core.byPattern.get(p.id) ?? { pattern: p.id, total: 0, solved: 0, attempted: 0 },
     ),
     heatmap,
-    reviewsDue: due,
+    reviewsDue: queue.reviews.length,
+    reviewsBacklog: queue.backlog,
     suggestion: suggestNextProblem(PROBLEMS, PATTERNS, core.statuses)?.slug ?? null,
     recent,
     achievements: ACHIEVEMENTS.map((a) => ({

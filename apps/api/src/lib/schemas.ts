@@ -35,6 +35,7 @@ export const settingsBody = z
     displayName,
     timezone,
     dailyGoal: z.number().int().min(1).max(20),
+    reviewLimit: z.number().int().min(1).max(100).nullable(),
     preferredLanguage: z.enum(TEMPLATE_LANGUAGES),
     leetcodeUsername: z
       .string()
@@ -66,6 +67,9 @@ export const problemPatchBody = z
   .partial()
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'Envie ao menos um campo.');
+
+/** `?all=1` ignora o limite diário de revisões. */
+export const dueReviewsQuery = z.object({ all: z.literal('1').optional() });
 
 export const reviewBody = z.object({ rating: z.enum(REVIEW_RATINGS) });
 

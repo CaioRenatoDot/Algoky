@@ -143,6 +143,24 @@ function StudySettings({ me }: { me: User }) {
           <span className="w-8 text-right text-lg font-semibold tabular-nums">{goal}</span>
         </div>
       </Field>
+      <Field
+        label="Revisões por dia"
+        htmlFor="review-limit"
+        hint="As mais urgentes vêm primeiro; o resto fica para os dias seguintes."
+      >
+        <Select
+          id="review-limit"
+          label="Revisões por dia"
+          value={String(me.reviewLimit ?? '')}
+          onChange={(v) => save({ reviewLimit: v ? Number(v) : null })}
+          options={[
+            ...[...new Set([5, 10, 15, 20, 30, me.reviewLimit ?? 10])]
+              .sort((a, b) => a - b)
+              .map((n) => ({ value: String(n), label: `Até ${n}` })),
+            { value: '', label: 'Sem limite' },
+          ]}
+        />
+      </Field>
       <Field label="Linguagem dos templates">
         <Segmented
           label="Linguagem dos templates"

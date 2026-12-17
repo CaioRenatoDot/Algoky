@@ -11,6 +11,7 @@ interface UserRow {
   password_hash: string;
   timezone: string;
   daily_goal: number;
+  review_limit: number | null;
   preferred_language: TemplateLanguage;
   leetcode_username: string | null;
   created_at: string;
@@ -22,6 +23,7 @@ const toUser = (r: UserRow): User => ({
   displayName: r.display_name,
   timezone: r.timezone,
   dailyGoal: r.daily_goal,
+  reviewLimit: r.review_limit,
   preferredLanguage: r.preferred_language,
   leetcodeUsername: r.leetcode_username,
   createdAt: r.created_at,
@@ -65,13 +67,22 @@ export function usernameTaken(db: Database, username: string): boolean {
 }
 
 export type SettingsPatch = Partial<
-  Pick<User, 'displayName' | 'timezone' | 'dailyGoal' | 'preferredLanguage' | 'leetcodeUsername'>
+  Pick<
+    User,
+    | 'displayName'
+    | 'timezone'
+    | 'dailyGoal'
+    | 'reviewLimit'
+    | 'preferredLanguage'
+    | 'leetcodeUsername'
+  >
 >;
 
 const SETTINGS_COLUMNS: Record<keyof SettingsPatch, string> = {
   displayName: 'display_name',
   timezone: 'timezone',
   dailyGoal: 'daily_goal',
+  reviewLimit: 'review_limit',
   preferredLanguage: 'preferred_language',
   leetcodeUsername: 'leetcode_username',
 };

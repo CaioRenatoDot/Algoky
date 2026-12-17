@@ -53,7 +53,7 @@ function motivation(d: Dashboard): string {
   if (d.streak.current > 0 && !d.streak.activeToday)
     return `Seu streak de ${plural(d.streak.current, 'dia')} está em jogo. Um problema hoje mantém ele vivo.`;
   if (d.reviewsDue > 0)
-    return `Você tem ${plural(d.reviewsDue, 'revisão pendente', 'revisões pendentes')}. Revisar é o jeito mais barato de não esquecer.`;
+    return `Você tem ${plural(d.reviewsDue, 'revisão', 'revisões')} para hoje. Revisar é o jeito mais barato de não esquecer.`;
   return `Falta${left > 1 ? 'm' : ''} ${left} para a meta de hoje. Você consegue.`;
 }
 
@@ -295,14 +295,18 @@ export default function DashboardPage() {
         <StatCard
           icon={Brain}
           label="Revisões"
-          footer={d.reviewsDue > 0 ? 'Revisões vencidas dão XP' : 'Nada pendente agora'}
+          footer={
+            d.reviewsBacklog > 0
+              ? `+${d.reviewsBacklog} para os próximos dias`
+              : d.reviewsDue > 0
+                ? 'Revisões vencidas dão XP'
+                : 'Nada pendente agora'
+          }
         >
           <div className="flex items-end justify-between gap-2">
             <div>
               <span className="text-4xl font-semibold tabular-nums">{d.reviewsDue}</span>
-              <span className="ml-2 text-muted">
-                {d.reviewsDue === 1 ? 'pendente' : 'pendentes'}
-              </span>
+              <span className="ml-2 text-muted">para hoje</span>
             </div>
             {d.reviewsDue > 0 && (
               <ButtonLink to="/app/revisao" size="sm">

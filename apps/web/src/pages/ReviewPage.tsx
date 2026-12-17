@@ -5,6 +5,7 @@ import {
   leetcodeUrl,
   previewIntervals,
   type DueReview,
+  type ReviewQueue,
   type ReviewRating,
 } from '@algoky/shared';
 import { clsx } from 'clsx';
@@ -51,7 +52,7 @@ const RATINGS: Array<{ rating: ReviewRating; label: string; hint: string; classN
 
 const shortDays = (d: number) => (d < 30 ? `${d}d` : `${Math.round(d / 30)}m`);
 
-function NothingDue() {
+function NothingDue({ backlog, onMore }: { backlog: number; onMore: () => void }) {
   const { data: progress } = useProgress();
   const { data: dash } = useDashboard();
   const nextDue = useMemo(() => {
@@ -60,6 +61,25 @@ function NothingDue() {
       .filter((d): d is string => !!d);
     return dates.sort()[0];
   }, [progress]);
+  if (backlog > 0) {
+    return (
+      <Card className="mt-8">
+        <EmptyState
+          icon={<CalendarCheck className="h-5 w-5" />}
+          title="Revisões de hoje concluídas!"
+          description={`Você chegou ao limite diário. ${plural(backlog, 'revisão fica', 'revisões ficam')} para os próximos dias, das mais urgentes para as menos.`}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <ButtonLink to="/app/trilha">Continuar a trilha</ButtonLink>
+              <Button variant="secondary" onClick={onMore}>
+                Revisar mais
+              </Button>
+            </div>
+          }
+        />
+      </Card>
+    );
+  }
   return (
     <Card className="mt-8">
       <EmptyState
@@ -84,7 +104,15 @@ function NothingDue() {
   );
 }
 
-function ReviewSession({ initial }: { initial: DueReview[] }) {
+function ReviewSession({
+  initial,
+  backlog,
+  onMore,
+}: {
+  initial: DueReview[];
+  backlog: number;
+  onMore: () => void;
+}) {
   const { data: dash } = useDashboard();
   const review = useReview();
   const { data: progress } = useProgress();
@@ -136,13 +164,18 @@ function ReviewSession({ initial }: { initial: DueReview[] }) {
         <EmptyState
           icon={<PartyPopper className="h-5 w-5" />}
           title="Revisões concluídas!"
-          description={`Você revisou ${plural(queue.length, 'problema')}${xp > 0 ? ` e ganhou ${xp} XP` : ''}. Seu eu do futuro agradece.`}
+          description={`Você revisou ${plural(queue.length, 'problema')}${xp > 0 ? ` e ganhou ${xp} XP` : ''}. ${backlog > 0 ? `${plural(backlog, 'revisão fica', 'revisões ficam')} para os próximos dias.` : 'Seu eu do futuro agradece.'}`}
           action={
             <div className="flex gap-2">
               <ButtonLink to="/app">Voltar ao painel</ButtonLink>
               <ButtonLink to="/app/trilha" variant="secondary">
                 Continuar a trilha
               </ButtonLink>
+              {backlog > 0 && (
+                <Button variant="ghost" onClick={onMore}>
+                  Revisar mais
+                </Button>
+              )}
             </div>
           }
         />
@@ -291,10 +324,17 @@ function ReviewSession({ initial }: { initial: DueReview[] }) {
 }
 
 export default function ReviewPage() {
-  const { data, isPending, error, refetch } = useDueReviews();
-  // Congela a fila carregada na primeira vez; invalidações durante a sessão não a reordenam.
-  const [session, setSession] = useState<DueReview[] | null>(null);
-  if (session === null && data) setSession(data);
+  // "Revisar mais" ignora o limite diário.
+  const [all, setAll] = useState(false);
+  const { data, isPending, isFetching, error, refetch } = useDueReviews(all);
+  // Congela a fila já atualizada (o cache pode ser de antes de mudar o limite); invalidações durante a sessão não a reordenam.
+  const [session, setSession] = useState<ReviewQueue | null>(null);
+  if (session === null && data && !isFetching) setSession(data);
+
+  const onMore = () => {
+    setSession(null);
+    setAll(true);
+  };
 
   return (
     <Page className="max-w-3xl">
@@ -307,10 +347,15 @@ export default function ReviewPage() {
         <ErrorState error={error} onRetry={() => void refetch()} />
       ) : isPending || session === null ? (
         <PageLoader />
-      ) : session.length === 0 ? (
-        <NothingDue />
+      ) : session.reviews.length === 0 ? (
+        <NothingDue backlog={session.backlog} onMore={onMore} />
       ) : (
-        <ReviewSession initial={session} />
+        <ReviewSession
+          key={String(all)}
+          initial={session.reviews}
+          backlog={session.backlog}
+          onMore={onMore}
+        />
       )}
     </Page>
   );

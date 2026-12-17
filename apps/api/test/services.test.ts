@@ -4,10 +4,11 @@ import {
   dueReviews,
   logFocusSession,
   reviewProblem,
+  reviewQueue,
   updateProblem,
 } from '../src/services/progress.ts';
 import { dashboard, syncAchievements } from '../src/services/stats.ts';
-import { createUser, type User } from '../src/services/users.ts';
+import { createUser, updateSettings, type User } from '../src/services/users.ts';
 
 let db: Database;
 let user: User;
@@ -86,6 +87,48 @@ describe('fila de revisão', () => {
       dueDate: '2026-11-07',
     });
     expect(dueReviews(db, user, at('2026-11-04T16:00:00Z'))).toEqual([]);
+  });
+});
+
+describe('limite diário de revisões', () => {
+  const now = at('2026-11-10T15:00:00Z');
+  const slugs = ['two-sum', '3sum', 'valid-palindrome', 'climbing-stairs'];
+  beforeEach(() => {
+    for (const slug of slugs)
+      updateProblem(db, user, slug, { status: 'solved' }, at('2026-11-01T15:00:00Z'));
+    user = updateSettings(db, user.id, { reviewLimit: 2 });
+  });
+
+  it('corta a fila, conta o que sobrou e desconta o que já foi revisado hoje', () => {
+    expect(reviewQueue(db, user, now)).toMatchObject({ reviews: { length: 2 }, backlog: 2 });
+    reviewProblem(db, user, reviewQueue(db, user, now).reviews[0]!.slug, 'good', now);
+    expect(reviewQueue(db, user, now)).toMatchObject({ reviews: { length: 1 }, backlog: 2 });
+    reviewProblem(db, user, reviewQueue(db, user, now).reviews[0]!.slug, 'again', now);
+    expect(reviewQueue(db, user, now)).toEqual({ reviews: [], backlog: 2 });
+    expect(dashboard(db, user, now)).toMatchObject({ reviewsDue: 0, reviewsBacklog: 2 });
+    // No dia seguinte a cota volta.
+    expect(reviewQueue(db, user, at('2026-11-11T15:00:00Z')).reviews).toHaveLength(2);
+  });
+
+  it('sem limite, traz tudo', () => {
+    user = updateSettings(db, user.id, { reviewLimit: null });
+    expect(reviewQueue(db, user, now)).toMatchObject({ reviews: { length: 4 }, backlog: 0 });
+  });
+
+  it('prioriza o atraso relativo ao intervalo', () => {
+    const set = db.prepare(
+      'UPDATE review_cards SET due_date = ?, interval_days = ? WHERE slug = ?',
+    );
+    set.run('2026-11-03', 60, 'two-sum'); // 7 dias de atraso em 60
+    set.run('2026-11-08', 2, '3sum'); // 2 dias em 2
+    set.run('2026-11-10', 30, 'valid-palindrome');
+    set.run('2026-11-10', 1, 'climbing-stairs');
+    expect(dueReviews(db, user, now).map((r) => r.slug)).toEqual([
+      '3sum',
+      'climbing-stairs',
+      'two-sum',
+      'valid-palindrome',
+    ]);
   });
 });
 
