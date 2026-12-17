@@ -108,6 +108,7 @@ Tudo o que o painel precisa, numa chamada:
 | `dailyGoal`       | `{ target, done, focusMinutes }` de hoje                                                     |
 | `totals`          | Resolvidos (total e por dificuldade), tentados, revisões, minutos de foco, total do catálogo |
 | `byPattern`       | Progresso por padrão, na ordem da trilha                                                     |
+| `plan`            | Plano de estudo de hoje (`StudyPlan`) ou `null` sem data definida                            |
 | `weakPatterns`    | Até 3 padrões mais esquecidos nas revisões de 90 dias: `{ pattern, reviews, again, hard }`   |
 | `heatmap`         | `{ date, count, xp }` dos últimos 371 dias (só os dias com atividade)                        |
 | `reviewsDue`      | Revisões sugeridas para hoje (limite diário aplicado)                                        |
@@ -203,7 +204,7 @@ Qualquer subconjunto de:
 }
 ```
 
-`dailyGoal` vai de 1 a 20; `reviewLimit`, de 1 a 100 ou `null` (sem limite); `leetcodeUsername` aceita `null`. Resposta: `{ "user": User }`.
+`dailyGoal` vai de 1 a 20; `reviewLimit`, de 1 a 100 ou `null` (sem limite); `planDate` é a data da entrevista (`YYYY-MM-DD`, ou `null` para remover o plano), `planScope` é `essential` ou `all` e `planDaysPerWeek` vai de 1 a 7; `leetcodeUsername` aceita `null`. Resposta: `{ "user": User }`.
 
 ### `POST /api/me/password` 🔒
 

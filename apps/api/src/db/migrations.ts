@@ -75,4 +75,9 @@ export const MIGRATIONS: string[] = [
   /* 3: limite diário de revisões (NULL = sem limite) */ `
   ALTER TABLE users ADD COLUMN review_limit INTEGER DEFAULT 10;
   `,
+  /* 4: plano de estudo com data (plan_date NULL = sem plano) */ `
+  ALTER TABLE users ADD COLUMN plan_date TEXT;
+  ALTER TABLE users ADD COLUMN plan_scope TEXT NOT NULL DEFAULT 'essential' CHECK (plan_scope IN ('essential', 'all'));
+  ALTER TABLE users ADD COLUMN plan_days_per_week INTEGER NOT NULL DEFAULT 5;
+  `,
 ];

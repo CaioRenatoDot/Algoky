@@ -15,6 +15,9 @@ describe('autenticação', () => {
       displayName: 'ana',
       dailyGoal: 2,
       reviewLimit: 10,
+      planDate: null,
+      planScope: 'essential',
+      planDaysPerWeek: 5,
       timezone: 'America/Sao_Paulo',
     });
     expect(me.json().user).not.toHaveProperty('passwordHash');
