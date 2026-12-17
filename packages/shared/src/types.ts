@@ -29,6 +29,18 @@ export interface Problem {
   essential?: boolean;
 }
 
+export type VisualizerKind =
+  | 'two-pointers'
+  | 'sliding-window'
+  | 'binary-search'
+  | 'stack'
+  | 'prefix-sum'
+  | 'trees-dfs'
+  | 'trees-bfs'
+  | 'graphs'
+  | 'dp-1d'
+  | 'dp-2d';
+
 export interface PatternSignal {
   /** Frase curta que indica quando o padrão costuma ser a solução. */
   text: string;
@@ -50,7 +62,7 @@ export interface Pattern {
   /** Padrões recomendados antes deste. */
   prerequisites: string[];
   /** Visualizador interativo disponível para o padrão, se houver. */
-  visualizer?: 'two-pointers' | 'sliding-window' | 'binary-search';
+  visualizer?: VisualizerKind;
 }
 
 export interface ReviewCard {

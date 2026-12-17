@@ -1,0 +1,198 @@
+import { PATTERNS } from '@algoky/shared';
+import { describe, expect, it } from 'vitest';
+import { gridBfsSteps, lcsSteps, parseGrid } from '../src/components/visualizer/gridSteps.ts';
+import {
+  coinChangeSteps,
+  nextGreaterSteps,
+  prefixSumSteps,
+  type VizResult,
+} from '../src/components/visualizer/steps.ts';
+import {
+  parseTree,
+  treeBfsSteps,
+  treeDfsSteps,
+  type TreeNode,
+} from '../src/components/visualizer/treeSteps.ts';
+import { VISUALIZER_TITLE } from '../src/components/visualizer/Visualizer.tsx';
+
+// PRNG determinístico: os casos aleatórios são sempre os mesmos.
+let seed = 7;
+const rand = (n: number) => {
+  seed = (seed * 1103515245 + 12345) % 2 ** 31;
+  return Math.floor((seed / 2 ** 31) * n);
+};
+const randomArray = (len: number, min: number, max: number) =>
+  Array.from({ length: len }, () => min + rand(max - min + 1));
+const times = (n: number, fn: () => void) => Array.from({ length: n }).forEach(fn);
+
+const last = (r: VizResult) => r.steps.at(-1)!;
+const fact = (r: VizResult, key: string) => last(r).facts.find(([k]) => k === key)?.[1];
+const toned = (r: VizResult, tone: string) =>
+  Object.entries(last(r).tones)
+    .filter(([, t]) => t === tone)
+    .map(([i]) => Number(i));
+
+it('todo padrão com visualizador tem um configurado', () => {
+  const kinds = PATTERNS.flatMap((p) => (p.visualizer ? [p.visualizer] : []));
+  expect(new Set(kinds).size).toBe(kinds.length);
+  expect(kinds.sort()).toEqual(Object.keys(VISUALIZER_TITLE).sort());
+});
+
+describe('visualizador: próximo maior', () => {
+  it('concorda com a força bruta', () => {
+    times(50, () => {
+      const nums = randomArray(rand(9), -5, 9);
+      const expected = nums.map((x, i) => nums.slice(i + 1).find((y) => y > x) ?? -1);
+      expect(last(nextGreaterSteps(nums)).row!.values).toEqual(expected);
+    });
+  });
+});
+
+describe('visualizador: prefix sum', () => {
+  it('concorda com a força bruta, inclusive com negativos', () => {
+    times(50, () => {
+      const nums = randomArray(rand(9), -3, 3);
+      const k = rand(7) - 3;
+      let expected = 0;
+      for (let i = 0; i < nums.length; i++)
+        for (let j = i, sum = 0; j < nums.length; j++) if ((sum += nums[j]!) === k) expected++;
+      expect(fact(prefixSumSteps(nums, k), 'resposta')).toBe(String(expected));
+    });
+  });
+});
+
+describe('visualizador: coin change', () => {
+  const brute = (coins: number[], v: number): number =>
+    v === 0
+      ? 0
+      : Math.min(Infinity, ...coins.filter((c) => c <= v).map((c) => 1 + brute(coins, v - c)));
+
+  it('concorda com a força bruta e as moedas citadas somam o alvo', () => {
+    times(30, () => {
+      const coins = randomArray(1 + rand(3), 2, 7);
+      const amount = rand(13);
+      const expected = brute(coins, amount);
+      const result = coinChangeSteps(coins, amount);
+      expect(fact(result, 'resposta')).toBe(String(Number.isFinite(expected) ? expected : -1));
+      const used = last(result)
+        .message.match(/\((.+)\)/)?.[1]
+        ?.split(' + ')
+        .map(Number);
+      if (used) {
+        expect(used.reduce((a, b) => a + b, 0)).toBe(amount);
+        expect(used).toHaveLength(expected);
+      }
+    });
+  });
+
+  it('ignora moedas inválidas e limita o alvo', () => {
+    expect(fact(coinChangeSteps([0, -2, 1.5], 4), 'resposta')).toBe('-1');
+    expect(coinChangeSteps([1], 999).cells).toHaveLength(16);
+    expect(coinChangeSteps([1], -5).cells).toEqual([0]);
+  });
+});
+
+describe('visualizadores de árvore', () => {
+  it('lê o formato por nível do LeetCode', () => {
+    const nodes = parseTree('1, null, 2, 3');
+    expect(nodes.map((n) => [n.value, n.parent, n.depth])).toEqual([
+      [1, null, 0],
+      [2, 0, 1],
+      [3, 1, 2],
+    ]);
+    expect(nodes[0]).toMatchObject({ left: null, right: 1 });
+    expect(nodes[1]).toMatchObject({ left: 2, right: null });
+  });
+
+  it('entrada vazia ou sem raiz vira árvore vazia', () => {
+    for (const text of ['', 'null', 'null, 1'])
+      for (const steps of [treeDfsSteps, treeBfsSteps])
+        expect(last(steps(parseTree(text))).message).toMatch(/Árvore vazia/);
+  });
+
+  it('diâmetro e níveis concordam com a força bruta', () => {
+    const neighbors = (nodes: TreeNode[], i: number) =>
+      [nodes[i]!.left, nodes[i]!.right, nodes[i]!.parent].filter((x) => x !== null);
+    const farthest = (nodes: TreeNode[], from: number) => {
+      const dist = new Map([[from, 0]]);
+      for (const i of dist.keys())
+        for (const n of neighbors(nodes, i)) if (!dist.has(n)) dist.set(n, dist.get(i)! + 1);
+      return Math.max(...dist.values());
+    };
+    times(40, () => {
+      const text = [1, ...randomArray(20, 0, 9).map((v) => (v < 3 ? 'null' : v))].join(',');
+      const nodes = parseTree(text);
+      const diameter = Math.max(...nodes.map((_, i) => farthest(nodes, i)));
+      expect(fact(treeDfsSteps(nodes), 'diâmetro')).toBe(String(diameter));
+      const levels: number[][] = [];
+      nodes.forEach((n) => (levels[n.depth] ??= []).push(n.value));
+      expect(fact(treeBfsSteps(nodes), 'níveis')).toBe(
+        levels.map((l) => `[${l.join(', ')}]`).join(' '),
+      );
+    });
+  });
+});
+
+describe('visualizador: BFS em grade', () => {
+  it('acha o menor caminho e destaca exatamente as células dele', () => {
+    times(60, () => {
+      const rows = 1 + rand(5);
+      const cols = 1 + rand(6);
+      const grid = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => (rand(10) < 3 ? 1 : 0)),
+      );
+      grid[0]![0] = 0;
+      grid[rows - 1]![cols - 1] = 0;
+      // Relaxa as distâncias até estabilizar (Bellman-Ford), independente da BFS.
+      const dist = grid.map((r) => r.map(() => Infinity));
+      dist[0]![0] = 0;
+      times(rows * cols, () =>
+        grid.forEach((r, i) =>
+          r.forEach((wall, j) => {
+            if (wall) return;
+            const around = [dist[i - 1]?.[j], dist[i + 1]?.[j], dist[i]![j - 1], dist[i]![j + 1]];
+            dist[i]![j] = Math.min(dist[i]![j]!, ...around.map((d) => (d ?? Infinity) + 1));
+          }),
+        ),
+      );
+      const expected = dist[rows - 1]![cols - 1]!;
+      const result = gridBfsSteps(grid);
+      if (expected === Infinity) expect(last(result).message).toMatch(/não existe caminho/);
+      else {
+        expect(last(result).message).toContain(`com ${expected} passo`);
+        expect(toned(result, 'found')).toHaveLength(expected + 1);
+      }
+    });
+  });
+
+  it('completa linhas curtas com parede e avisa quando a ponta está bloqueada', () => {
+    expect(parseGrid('000 0 x')).toEqual([
+      [0, 0, 0],
+      [0, 1, 1],
+    ]);
+    expect(last(gridBfsSteps(parseGrid('000 0'))).message).toMatch(/precisam ser células livres/);
+    expect(gridBfsSteps(parseGrid('')).steps).toHaveLength(1);
+  });
+});
+
+describe('visualizador: LCS', () => {
+  const brute = (a: string, b: string): number =>
+    !a || !b
+      ? 0
+      : a[0] === b[0]
+        ? 1 + brute(a.slice(1), b.slice(1))
+        : Math.max(brute(a.slice(1), b), brute(a, b.slice(1)));
+
+  it('concorda com a força bruta e destaca um caractere por posição', () => {
+    const word = () =>
+      randomArray(rand(7), 0, 2)
+        .map((i) => 'abc'[i])
+        .join('');
+    times(50, () => {
+      const [a, b] = [word(), word()];
+      const result = lcsSteps(a, b);
+      expect(fact(result, 'resposta')).toBe(String(brute(a, b)));
+      expect(toned(result, 'found')).toHaveLength(brute(a, b));
+    });
+  });
+});

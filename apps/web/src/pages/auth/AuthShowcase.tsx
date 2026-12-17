@@ -4,17 +4,9 @@ import {
   binarySearchSteps,
   slidingWindowSteps,
   twoPointerSteps,
-  type CellTone,
   type VizResult,
 } from '../../components/visualizer/steps.ts';
-
-const TONE: Record<CellTone, string> = {
-  default: 'border-border bg-surface',
-  window: 'border-accent/50 bg-accent-soft',
-  dim: 'border-border bg-surface-2 text-subtle opacity-50',
-  found: 'border-success bg-success-soft text-success font-semibold',
-  active: 'border-accent bg-accent text-accent-fg font-semibold',
-};
+import { TONE_CLASS } from '../../components/visualizer/tones.ts';
 
 interface Demo {
   title: string;
@@ -114,7 +106,7 @@ export function AuthShowcase() {
               <div
                 className={clsx(
                   'grid h-9 w-9 place-items-center rounded-md border font-mono text-sm transition-all duration-500',
-                  TONE[current.tones[i] ?? 'default'],
+                  TONE_CLASS[current.tones[i] ?? 'default'],
                 )}
               >
                 {c}

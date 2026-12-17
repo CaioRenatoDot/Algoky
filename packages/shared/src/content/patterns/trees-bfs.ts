@@ -21,6 +21,7 @@ export const treesBfs: Pattern = {
     'Enfileirar filhos nulos sem filtrar',
   ],
   prerequisites: ['trees-dfs'],
+  visualizer: 'trees-bfs',
   templates: {
     python: `from collections import deque
 

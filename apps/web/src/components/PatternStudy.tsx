@@ -177,7 +177,7 @@ export function PatternStudy({
             <p className="mb-4 text-[15px] text-muted">
               Avance passo a passo ou anime. Edite a entrada para testar seus próprios casos.
             </p>
-            <Visualizer kind={pattern.visualizer} />
+            <Visualizer key={pattern.visualizer} kind={pattern.visualizer} />
           </Section>
         )}
 

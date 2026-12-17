@@ -2,7 +2,8 @@
  * Geradores de passos para os visualizadores de algoritmos. Funções puras:
  * recebem a entrada e devolvem a sequência completa de estados para animar.
  */
-export type CellTone = 'default' | 'window' | 'dim' | 'found' | 'active';
+export type CellTone = 'default' | 'window' | 'dim' | 'found' | 'active' | 'wall';
+export type CellValue = string | number;
 
 export interface VizStep {
   /** Rótulos de ponteiros por índice (ex.: { 0: ['L'], 6: ['R'] }). */
@@ -11,14 +12,27 @@ export interface VizStep {
   message: string;
   /** Linhas de estado auxiliares (ex.: soma atual, melhor resposta). */
   facts: Array<[label: string, value: string]>;
+  /** Valores das células neste passo, quando mudam ao longo da animação. */
+  values?: CellValue[];
+  /** Segunda linha alinhada às células (ex.: respostas parciais). */
+  row?: { label: string; values: CellValue[] };
+  /** Estrutura auxiliar: pilha, fila ou mapa, na ordem de exibição. */
+  strip?: { label: string; items: CellValue[] };
 }
+
+export type VizLayout =
+  | { type: 'row' }
+  | { type: 'grid'; cols: number; rowLabels?: string[]; colLabels?: string[] }
+  | { type: 'tree'; nodes: Array<{ x: number; depth: number; parent: number | null }> };
 
 export interface VizResult {
-  cells: Array<string | number>;
+  cells: CellValue[];
   steps: VizStep[];
+  /** Disposição das células; sem layout, ficam em linha. */
+  layout?: VizLayout;
 }
 
-const tonesFor = (n: number, fn: (i: number) => CellTone | undefined) => {
+export const tonesFor = (n: number, fn: (i: number) => CellTone | undefined) => {
   const out: Record<number, CellTone> = {};
   for (let i = 0; i < n; i++) {
     const t = fn(i);
@@ -27,7 +41,7 @@ const tonesFor = (n: number, fn: (i: number) => CellTone | undefined) => {
   return out;
 };
 
-const addPointer = (p: Record<number, string[]>, i: number, label: string) => {
+export const addPointer = (p: Record<number, string[]>, i: number, label: string) => {
   (p[i] ??= []).push(label);
   return p;
 };
@@ -216,10 +230,181 @@ export function binarySearchSteps(input: number[], target: number): VizResult {
   return { cells: nums, steps };
 }
 
+/** Monotonic Stack: próximo elemento maior de cada posição. */
+export function nextGreaterSteps(nums: number[]): VizResult {
+  const steps: VizStep[] = [];
+  const result: CellValue[] = nums.map(() => '·');
+  const stack: number[] = [];
+  const push = (i: number | null, message: string, done = false) =>
+    steps.push({
+      pointers: i === null ? {} : addPointer({}, i, 'i'),
+      tones: tonesFor(nums.length, (k) =>
+        k === i
+          ? 'active'
+          : stack.includes(k)
+            ? 'window'
+            : result[k] !== '·'
+              ? done && result[k] === -1
+                ? 'dim'
+                : 'found'
+              : undefined,
+      ),
+      message,
+      facts: [],
+      row: { label: 'próximo maior', values: [...result] },
+      strip: { label: 'Pilha (base → topo)', items: stack.map((k) => nums[k]!) },
+    });
+
+  push(null, 'A pilha guarda quem ainda espera um valor maior, em ordem decrescente.');
+  nums.forEach((x, i) => {
+    while (stack.length && nums[stack.at(-1)!]! < x) {
+      const top = stack.pop()!;
+      result[top] = x;
+      push(i, `${x} > ${nums[top]}: ${x} é o próximo maior de ${nums[top]}, que sai da pilha.`);
+    }
+    const top = stack.at(-1);
+    stack.push(i);
+    push(
+      i,
+      top === undefined
+        ? `Pilha vazia: ${x} entra e passa a esperar um valor maior.`
+        : `${x} não é maior que o topo (${nums[top]}), então entra na pilha.`,
+    );
+  });
+  const left = stack.splice(0);
+  left.forEach((k) => (result[k] = -1));
+  push(
+    null,
+    left.length
+      ? `Fim. Quem sobrou na pilha (${left.map((k) => nums[k]).join(', ')}) não tem próximo maior: -1.`
+      : 'Fim.',
+    true,
+  );
+  return { cells: nums, steps };
+}
+
+/** Prefix Sum + hash map: quantidade de subarrays com soma k. */
+export function prefixSumSteps(nums: number[], k: number): VizResult {
+  const steps: VizStep[] = [];
+  const count = new Map<number, number>([[0, 1]]);
+  const prefixes: CellValue[] = nums.map(() => '·');
+  let prefix = 0;
+  let total = 0;
+  const extras = () => ({
+    row: { label: 'prefixo', values: [...prefixes] },
+    strip: { label: 'Mapa (prefixo × vezes)', items: [...count].map(([p, c]) => `${p} ×${c}`) },
+  });
+
+  steps.push({
+    pointers: {},
+    tones: {},
+    message: `Contamos os subarrays com soma ${k}. O mapa começa com o prefixo 0 visto uma vez (nenhum elemento).`,
+    facts: [
+      ['k', String(k)],
+      ['total', '0'],
+    ],
+    ...extras(),
+  });
+  nums.forEach((x, i) => {
+    prefix += x;
+    prefixes[i] = prefix;
+    const need = prefix - k;
+    const found = count.get(need) ?? 0;
+    total += found;
+    count.set(prefix, (count.get(prefix) ?? 0) + 1);
+    steps.push({
+      pointers: addPointer({}, i, 'i'),
+      tones: tonesFor(nums.length, (j) => (j === i ? 'active' : j < i ? 'window' : undefined)),
+      message: found
+        ? `Prefixo ${prefix}. Já vimos ${need} (= ${prefix} - ${k}) ${found === 1 ? '1 vez' : `${found} vezes`}: ${found === 1 ? 'mais 1 subarray termina aqui' : `mais ${found} subarrays terminam aqui`}.`
+        : `Prefixo ${prefix}. Ainda não vimos ${need} (= ${prefix} - ${k}): nenhum subarray com soma ${k} termina aqui.`,
+      facts: [
+        ['procurado', String(need)],
+        ['total', String(total)],
+      ],
+      ...extras(),
+    });
+  });
+  steps.push({
+    pointers: {},
+    tones: tonesFor(nums.length, () => 'dim'),
+    message: `Fim. Subarrays com soma ${k}: ${total}.`,
+    facts: [['resposta', String(total)]],
+    ...extras(),
+  });
+  return { cells: nums, steps };
+}
+
+/** DP 1D: menor número de moedas para cada valor de 0 até o alvo. */
+export function coinChangeSteps(input: number[], target: number): VizResult {
+  const coins = [...new Set(input.filter((c) => Number.isInteger(c) && c > 0))].sort(
+    (a, b) => a - b,
+  );
+  const amount = Math.min(15, Math.max(0, Math.trunc(target)));
+  const dp: number[] = [0, ...new Array<number>(amount).fill(Infinity)];
+  const show = () => dp.map((v) => (Number.isFinite(v) ? v : '∞'));
+  const steps: VizStep[] = [];
+  const facts: VizStep['facts'] = [['moedas', coins.join(', ') || 'nenhuma']];
+
+  steps.push({
+    pointers: {},
+    tones: { 0: 'found' },
+    message: 'dp[v] é o menor número de moedas para formar v. Caso base: dp[0] = 0.',
+    facts,
+    values: show(),
+  });
+  for (let v = 1; v <= amount; v++) {
+    const usable = coins.filter((c) => c <= v);
+    let from: number | undefined;
+    for (const c of usable) {
+      if (dp[v - c]! + 1 < dp[v]!) {
+        dp[v] = dp[v - c]! + 1;
+        from = c;
+      }
+    }
+    const pointers = addPointer({}, v, 'v');
+    usable.forEach((c) => addPointer(pointers, v - c, `-${c}`));
+    steps.push({
+      pointers,
+      tones: tonesFor(dp.length, (i) =>
+        i === v ? 'active' : usable.some((c) => v - c === i) ? 'window' : undefined,
+      ),
+      message:
+        from === undefined
+          ? `Nenhuma moeda leva a um valor já alcançável: dp[${v}] continua ∞.`
+          : `A melhor opção é a moeda ${from}: dp[${v}] = dp[${v - from}] + 1 = ${dp[v]}.`,
+      facts,
+      values: show(),
+    });
+  }
+  const answer = Number.isFinite(dp[amount]) ? dp[amount]! : -1;
+  // Refaz as escolhas para mostrar quais moedas formam a resposta.
+  const used: number[] = [];
+  if (answer > 0) {
+    for (let v = amount; v > 0;) {
+      const c = coins.find((coin) => coin <= v && dp[v - coin] === dp[v]! - 1)!;
+      used.push(c);
+      v -= c;
+    }
+  }
+  steps.push({
+    pointers: {},
+    tones: tonesFor(dp.length, (i) => (i === amount && answer >= 0 ? 'found' : 'dim')),
+    message:
+      answer < 0
+        ? `Fim. Não dá para formar ${amount} com essas moedas: a resposta é -1.`
+        : `Fim. Mínimo de moedas para ${amount}: ${answer}${used.length ? ` (${used.join(' + ')})` : ''}.`,
+    facts: [['resposta', String(answer)]],
+    values: show(),
+  });
+  return { cells: show(), steps };
+}
+
 /** Converte "1, 3, 5" em números, ignorando lixo; limita o tamanho para caber na tela. */
 export function parseNumbers(text: string, max = 16): number[] {
   return text
     .split(/[\s,;]+/)
+    .filter(Boolean)
     .map((t) => Number(t))
     .filter((n) => Number.isFinite(n) && Math.abs(n) < 1000)
     .slice(0, max);

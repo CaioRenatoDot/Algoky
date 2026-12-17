@@ -31,18 +31,18 @@ Estudar para entrevistas técnicas costuma falhar por dois motivos: **não saber
 
 ## Funcionalidades
 
-|                              |                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| 🗺️ **Trilha de 21 padrões**  | De Arrays & Hashing até DP 2D, com pré-requisitos e o padrão recomendado agora                   |
-| 📚 **192 problemas curados** | Só problemas gratuitos, conferidos contra o LeetCode, 94 marcados como essenciais                |
-| 🧠 **Revisão espaçada**      | SM-2 simplificado: o intervalo cresce quando você lembra e volta para amanhã quando esquece      |
-| 🔥 **Gamificação**           | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas |
-| 👀 **Visualizadores**        | Animações passo a passo de Two Pointers, Sliding Window e Binary Search, com entrada editável    |
-| 🧩 **Templates**             | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                              |
-| ⏱️ **Modo foco**             | Timer persistente que sobrevive à navegação, com notificação e registro automático               |
-| 📝 **Notas por problema**    | Salvamento automático; aparecem na hora da revisão                                               |
-| 🌗 **Tema claro e escuro**   | Paletas próprias para cada tema, validadas para daltonismo                                       |
-| 💾 **Seus dados**            | Exportação e importação em JSON e backup do SQLite com um comando                                |
+|                              |                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 🗺️ **Trilha de 21 padrões**  | De Arrays & Hashing até DP 2D, com pré-requisitos e o padrão recomendado agora                             |
+| 📚 **192 problemas curados** | Só problemas gratuitos, conferidos contra o LeetCode, 94 marcados como essenciais                          |
+| 🧠 **Revisão espaçada**      | SM-2 simplificado: o intervalo cresce quando você lembra e volta para amanhã quando esquece                |
+| 🔥 **Gamificação**           | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas           |
+| 👀 **Visualizadores**        | Animações passo a passo de 10 padrões (ponteiros, pilha, árvores, grafos, DP e mais), com entrada editável |
+| 🧩 **Templates**             | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                                        |
+| ⏱️ **Modo foco**             | Timer persistente que sobrevive à navegação, com notificação e registro automático                         |
+| 📝 **Notas por problema**    | Salvamento automático; aparecem na hora da revisão                                                         |
+| 🌗 **Tema claro e escuro**   | Paletas próprias para cada tema, validadas para daltonismo                                                 |
+| 💾 **Seus dados**            | Exportação e importação em JSON e backup do SQLite com um comando                                          |
 
 <table>
   <tr>

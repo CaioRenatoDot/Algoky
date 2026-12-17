@@ -1,52 +1,112 @@
-import type { Pattern } from '@algoky/shared';
-import { clsx } from 'clsx';
+import type { VisualizerKind } from '@algoky/shared';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Field.tsx';
+import { gridBfsSteps, lcsSteps, parseGrid } from './gridSteps.ts';
 import {
   binarySearchSteps,
+  coinChangeSteps,
+  nextGreaterSteps,
   parseNumbers,
+  prefixSumSteps,
   slidingWindowSteps,
   twoPointerSteps,
-  type CellTone,
   type VizResult,
 } from './steps.ts';
+import { parseTree, treeBfsSteps, treeDfsSteps } from './treeSteps.ts';
+import { VizCanvas } from './VizCanvas.tsx';
 
-type Kind = NonNullable<Pattern['visualizer']>;
+interface InputConfig {
+  label: string;
+  initial: string;
+  hint?: string;
+}
 
-const DEFAULTS: Record<Kind, { array: string; target: string; title: string }> = {
-  'two-pointers': { array: '1, 3, 4, 6, 8, 11, 15', target: '14', title: 'Par com soma alvo' },
-  'sliding-window': { array: 'abcabcbb', target: '', title: 'Maior substring sem repetição' },
+interface VizConfig {
+  title: string;
+  main: InputConfig;
+  /** Segunda entrada, quando o algoritmo precisa de uma. */
+  extra?: InputConfig & { numeric?: boolean };
+  compute: (main: string, extra: string) => VizResult;
+}
+
+const TREE_INPUT: InputConfig = {
+  label: 'Árvore (por nível)',
+  initial: '1, 2, 3, 4, 5, null, 6, null, null, 7',
+  hint: 'Mesmo formato do LeetCode: use null para um filho ausente. Até 15 nós e 5 níveis.',
+};
+const toNumber = (text: string) => Number(text) || 0;
+
+const CONFIG: Record<VisualizerKind, VizConfig> = {
+  'two-pointers': {
+    title: 'Par com soma alvo',
+    main: { label: 'Array', initial: '1, 3, 4, 6, 8, 11, 15' },
+    extra: { label: 'Alvo', initial: '14', numeric: true },
+    compute: (a, b) => twoPointerSteps(parseNumbers(a), toNumber(b)),
+  },
+  'sliding-window': {
+    title: 'Maior substring sem repetição',
+    main: { label: 'String', initial: 'abcabcbb' },
+    compute: (a) => slidingWindowSteps(a.slice(0, 16)),
+  },
   'binary-search': {
-    array: '2, 5, 8, 12, 16, 23, 38, 56, 72, 91',
-    target: '23',
     title: 'Buscar um valor',
+    main: { label: 'Array', initial: '2, 5, 8, 12, 16, 23, 38, 56, 72, 91' },
+    extra: { label: 'Alvo', initial: '23', numeric: true },
+    compute: (a, b) => binarySearchSteps(parseNumbers(a), toNumber(b)),
+  },
+  stack: {
+    title: 'Próximo elemento maior',
+    main: { label: 'Array', initial: '5, 3, 1, 4, 2, 6, 3' },
+    compute: (a) => nextGreaterSteps(parseNumbers(a, 12)),
+  },
+  'prefix-sum': {
+    title: 'Subarrays com soma K',
+    main: { label: 'Array', initial: '1, 2, 3, -2, 2, 1' },
+    extra: { label: 'K', initial: '3', numeric: true },
+    compute: (a, b) => prefixSumSteps(parseNumbers(a, 12), toNumber(b)),
+  },
+  'trees-dfs': {
+    title: 'Altura e diâmetro',
+    main: TREE_INPUT,
+    compute: (a) => treeDfsSteps(parseTree(a)),
+  },
+  'trees-bfs': {
+    title: 'Percurso por níveis',
+    main: TREE_INPUT,
+    compute: (a) => treeBfsSteps(parseTree(a)),
+  },
+  graphs: {
+    title: 'Menor caminho na grade',
+    main: {
+      label: 'Grade',
+      initial: '00010 11010 00000 01110 00000',
+      hint: 'Uma linha por grupo: 0 é livre, 1 é parede. Até 6 linhas e 8 colunas.',
+    },
+    compute: (a) => gridBfsSteps(parseGrid(a)),
+  },
+  'dp-1d': {
+    title: 'Troco com menos moedas',
+    main: { label: 'Moedas', initial: '1, 3, 4' },
+    extra: { label: 'Valor (até 15)', initial: '6', numeric: true },
+    compute: (a, b) => coinChangeSteps(parseNumbers(a, 6), toNumber(b)),
+  },
+  'dp-2d': {
+    title: 'Maior subsequência comum',
+    main: { label: 'Primeira string', initial: 'abcde', hint: 'Até 7 caracteres em cada string.' },
+    extra: { label: 'Segunda string', initial: 'ace' },
+    compute: (a, b) => lcsSteps(a, b),
   },
 };
 
-const TONE: Record<CellTone, string> = {
-  default: 'border-border bg-surface',
-  window: 'border-accent/50 bg-accent-soft',
-  dim: 'border-border bg-surface-2 text-subtle opacity-50',
-  found: 'border-success bg-success-soft text-success font-semibold',
-  active: 'border-accent bg-accent text-accent-fg font-semibold',
-};
-
-function compute(kind: Kind, array: string, target: string): VizResult {
-  if (kind === 'sliding-window') return slidingWindowSteps(array.slice(0, 16));
-  const nums = parseNumbers(array);
-  const t = Number(target) || 0;
-  return kind === 'two-pointers' ? twoPointerSteps(nums, t) : binarySearchSteps(nums, t);
-}
-
-export function Visualizer({ kind }: { kind: Kind }) {
-  const d = DEFAULTS[kind];
-  const [array, setArray] = useState(d.array);
-  const [target, setTarget] = useState(d.target);
+export function Visualizer({ kind }: { kind: VisualizerKind }) {
+  const { main, extra, compute } = CONFIG[kind];
+  const [mainText, setMainText] = useState(main.initial);
+  const [extraText, setExtraText] = useState(extra?.initial ?? '');
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const result = useMemo(() => compute(kind, array, target), [kind, array, target]);
+  const result = useMemo(() => compute(mainText, extraText), [compute, mainText, extraText]);
   const last = result.steps.length - 1;
   const current = result.steps[Math.min(step, last)]!;
 
@@ -65,6 +125,8 @@ export function Visualizer({ kind }: { kind: Kind }) {
   };
 
   const onKey = (e: React.KeyboardEvent) => {
+    // Nos campos de texto, as setas movem o cursor.
+    if (e.target instanceof HTMLInputElement) return;
     if (e.key === 'ArrowRight') setStep((s) => Math.min(last, s + 1));
     if (e.key === 'ArrowLeft') setStep((s) => Math.max(0, s - 1));
   };
@@ -73,56 +135,29 @@ export function Visualizer({ kind }: { kind: Kind }) {
     <div className="rounded-2xl border border-border bg-surface p-5" onKeyDown={onKey}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-0 flex-1 text-sm">
-          <span className="mb-1.5 block font-medium">
-            {kind === 'sliding-window' ? 'String' : 'Array'}
-          </span>
+          <span className="mb-1.5 block font-medium">{main.label}</span>
           <Input
-            value={array}
-            onChange={(e) => restartWith(() => setArray(e.target.value))}
+            value={mainText}
+            onChange={(e) => restartWith(() => setMainText(e.target.value))}
             className="font-mono"
-            aria-label="Entrada"
           />
         </label>
-        {kind !== 'sliding-window' && (
-          <label className="w-28 text-sm">
-            <span className="mb-1.5 block font-medium">Alvo</span>
+        {extra && (
+          <label className={extra.numeric ? 'w-28 text-sm' : 'min-w-0 flex-1 text-sm'}>
+            <span className="mb-1.5 block font-medium">{extra.label}</span>
             <Input
-              value={target}
-              onChange={(e) => restartWith(() => setTarget(e.target.value))}
-              inputMode="numeric"
+              value={extraText}
+              onChange={(e) => restartWith(() => setExtraText(e.target.value))}
+              inputMode={extra.numeric ? 'numeric' : undefined}
               className="font-mono"
-              aria-label="Alvo"
             />
           </label>
         )}
       </div>
+      {main.hint && <p className="mt-2 text-xs text-muted">{main.hint}</p>}
 
-      <div className="mt-6 overflow-x-auto pb-2">
-        <div className="mx-auto flex w-max gap-1.5 px-1 pt-7">
-          {result.cells.map((c, i) => (
-            <div key={i} className="relative flex flex-col items-center">
-              <div className="absolute -top-6 flex gap-0.5">
-                {current.pointers[i]?.map((p) => (
-                  <span
-                    key={p}
-                    className="rounded bg-text px-1 font-mono text-[10px] font-semibold text-bg"
-                  >
-                    {p}
-                  </span>
-                ))}
-              </div>
-              <div
-                className={clsx(
-                  'grid h-11 w-11 place-items-center rounded-lg border font-mono text-sm transition-all duration-300',
-                  TONE[current.tones[i] ?? 'default'],
-                )}
-              >
-                {c}
-              </div>
-              <span className="mt-1 font-mono text-[10px] text-subtle">{i}</span>
-            </div>
-          ))}
-        </div>
+      <div className="mt-5">
+        <VizCanvas result={result} step={current} />
       </div>
 
       <div className="mt-4 min-h-[4.5rem] rounded-xl bg-surface-2 px-4 py-3" aria-live="polite">
@@ -187,6 +222,6 @@ export function Visualizer({ kind }: { kind: Kind }) {
   );
 }
 
-export const VISUALIZER_TITLE: Record<Kind, string> = Object.fromEntries(
-  Object.entries(DEFAULTS).map(([k, v]) => [k, v.title]),
-) as Record<Kind, string>;
+export const VISUALIZER_TITLE = Object.fromEntries(
+  Object.entries(CONFIG).map(([k, v]) => [k, v.title]),
+) as Record<VisualizerKind, string>;

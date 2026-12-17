@@ -22,6 +22,7 @@ export const graphs: Pattern = {
     'Recursão profunda demais em grades grandes (prefira BFS/pilha explícita)',
   ],
   prerequisites: ['trees-bfs'],
+  visualizer: 'graphs',
   templates: {
     python: `from collections import deque
 

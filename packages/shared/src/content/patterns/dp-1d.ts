@@ -22,6 +22,7 @@ export const dp1d: Pattern = {
     'Ordem de iteração que lê estados ainda não calculados',
   ],
   prerequisites: ['backtracking'],
+  visualizer: 'dp-1d',
   templates: {
     python: `def coin_change(coins: list[int], amount: int) -> int:
     INF = float("inf")

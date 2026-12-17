@@ -22,6 +22,7 @@ export const prefixSum: Pattern = {
     'Resto negativo em linguagens como Java e TypeScript: normalize com ((x % k) + k) % k',
   ],
   prerequisites: ['arrays-hashing'],
+  visualizer: 'prefix-sum',
   templates: {
     python: `def subarray_sum(nums: list[int], k: int) -> int:
     count = {0: 1}  # prefixo -> ocorrências

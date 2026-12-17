@@ -23,6 +23,7 @@ export const stack: Pattern = {
     'Esquecer de processar o que sobrou na pilha no final',
   ],
   prerequisites: ['arrays-hashing'],
+  visualizer: 'stack',
   templates: {
     python: `def next_greater(nums: list[int]) -> list[int]:
     result = [-1] * len(nums)
