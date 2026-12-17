@@ -6,6 +6,7 @@ import {
   ListChecks,
   LogOut,
   Map as MapIcon,
+  Search,
   Settings,
   Timer,
   Trophy,
@@ -14,10 +15,11 @@ import {
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useDashboard, useLogout, useMe } from '../lib/queries.ts';
+import { QUICK_SEARCH_KEYS, setQuickSearch } from '../lib/quickSearch.ts';
 import { FocusWatcher } from './FocusWatcher.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { LogoMark, Logo } from './Logo.tsx';
-import { PageLoader } from './ui/Feedback.tsx';
+import { Kbd, PageLoader } from './ui/Feedback.tsx';
 import { ProgressBar } from './ui/Progress.tsx';
 
 interface NavItem {
@@ -105,7 +107,18 @@ export function AppShell() {
         <NavLink to="/app" className="px-3">
           <Logo />
         </NavLink>
-        <nav className="mt-8 flex flex-col gap-0.5" aria-label="Principal">
+        <button
+          type="button"
+          onClick={() => setQuickSearch(true)}
+          className="mt-6 flex items-center gap-2.5 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted hover:border-border-strong hover:text-text"
+        >
+          <Search className="h-4 w-4 text-subtle" />
+          Buscar
+          <span className="ml-auto">
+            <Kbd>{QUICK_SEARCH_KEYS}</Kbd>
+          </span>
+        </button>
+        <nav className="mt-4 flex flex-col gap-0.5" aria-label="Principal">
           {NAV.map((item) => (
             <SidebarLink
               key={item.to}
@@ -165,6 +178,14 @@ export function AppShell() {
           {dash && (
             <StreakChip streak={dash.streak.current} activeToday={dash.streak.activeToday} />
           )}
+          <button
+            type="button"
+            onClick={() => setQuickSearch(true)}
+            className="rounded-md p-2 text-muted hover:text-text"
+            aria-label="Buscar"
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <ThemeToggle />
           <NavLink
             to="/app/conquistas"

@@ -7,6 +7,7 @@ import {
   type ProblemState,
   type ProblemStatus,
 } from '@algoky/shared';
+import { normalizeText } from './text.ts';
 
 export type SortKey = 'trilha' | 'numero' | 'dificuldade';
 
@@ -32,22 +33,16 @@ export const EMPTY_FILTERS: ProblemFilters = {
 
 const DIFF_RANK: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
 
-/** Normaliza para busca sem acento e sem caixa. */
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
 export function filterProblems(
   problems: Problem[],
   progress: ReadonlyMap<string, ProblemState> | undefined,
   f: ProblemFilters,
 ): Problem[] {
-  const q = norm(f.q.trim().replace(/^#/, ''));
+  const q = normalizeText(f.q.trim().replace(/^#/, ''));
   const out = problems.filter((p) => {
     const state = progress?.get(p.slug);
-    if (q && !(norm(p.title).includes(q) || String(p.id) === q || p.slug.includes(q))) return false;
+    if (q && !(normalizeText(p.title).includes(q) || String(p.id) === q || p.slug.includes(q)))
+      return false;
     if (f.pattern && p.pattern !== f.pattern) return false;
     if (f.difficulties.length && !f.difficulties.includes(p.difficulty)) return false;
     if (f.status && (state?.status ?? 'todo') !== f.status) return false;

@@ -39,6 +39,7 @@ Estudar para entrevistas técnicas costuma falhar por dois motivos: **não saber
 | 🔥 **Gamificação**           | XP, níveis com 8 títulos (de Iniciante a Lenda), streak com recorde, meta diária e 18 conquistas           |
 | 👀 **Visualizadores**        | Animações passo a passo de 10 padrões (ponteiros, pilha, árvores, grafos, DP e mais), com entrada editável |
 | 🧩 **Templates**             | Python, TypeScript e Java com destaque de sintaxe e botão de copiar                                        |
+| 🔎 **Busca rápida**          | Ctrl+K (⌘K no Mac) encontra qualquer problema, padrão, guia ou página                                      |
 | ⏱️ **Modo foco**             | Timer persistente que sobrevive à navegação, com notificação e registro automático                         |
 | 📝 **Notas por problema**    | Salvamento automático; aparecem na hora da revisão                                                         |
 | 🌗 **Tema claro e escuro**   | Paletas próprias para cada tema, validadas para daltonismo                                                 |

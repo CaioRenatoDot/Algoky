@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { AppShell } from './components/AppShell.tsx';
 import { RedirectIfAuthed, RequireAuth } from './components/RequireAuth.tsx';
-import { RouteTitle } from './components/RouteTitle.tsx';
+import { RouteRoot } from './components/RouteRoot.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
@@ -28,7 +28,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx'));
 
 export const router = createBrowserRouter([
   {
-    element: <RouteTitle />,
+    element: <RouteRoot />,
     children: [
       { path: '/', element: <LandingPage /> },
       // Conteúdo de estudo público: não exige conta.

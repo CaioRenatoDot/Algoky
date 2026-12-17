@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { normalizeText } from '../../lib/text.ts';
 
 export interface SelectOption<T extends string = string> {
   value: T;
@@ -36,11 +37,6 @@ interface SelectProps<T extends string> {
 
 const optionText = <T extends string>(o: SelectOption<T>) =>
   o.text ?? (typeof o.label === 'string' ? o.label : o.value);
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 /**
  * Select com a estética do site: lista suspensa própria, grupos, busca
@@ -72,8 +68,8 @@ export function Select<T extends string>({
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom');
 
   const filtered = useMemo(() => {
-    const q = norm(query.trim());
-    return q ? options.filter((o) => norm(optionText(o)).includes(q)) : options;
+    const q = normalizeText(query.trim());
+    return q ? options.filter((o) => normalizeText(optionText(o)).includes(q)) : options;
   }, [options, query]);
   const selected = options.find((o) => o.value === value);
 
@@ -175,9 +171,9 @@ export function Select<T extends string>({
           t.text = now - t.at > 600 ? e.key : t.text + e.key;
           t.at = now;
           const i = filtered.findIndex((o) =>
-            norm(optionText(o))
+            normalizeText(optionText(o))
               .replace(/^\d+\.\s*/, '')
-              .startsWith(norm(t.text)),
+              .startsWith(normalizeText(t.text)),
           );
           if (i >= 0) setActive(i);
         }
