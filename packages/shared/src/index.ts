@@ -10,3 +10,4 @@ export * from './api.ts';
 export * from './content/guides.ts';
 export * from './content/basics.ts';
 export * from './content/complexity.ts';
+export * from './pageMeta.ts';
