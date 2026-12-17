@@ -1,15 +1,23 @@
+import type { ReviewQueue } from '@algoky/shared';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../app.ts';
 import type { Database } from '../db/database.ts';
 import { currentUser, requireAuth } from '../lib/auth.ts';
 import { notFound } from '../lib/errors.ts';
-import { focusBody, problemPatchBody, reviewBody, slugParams } from '../lib/schemas.ts';
+import {
+  dueReviewsQuery,
+  focusBody,
+  problemPatchBody,
+  reviewBody,
+  slugParams,
+} from '../lib/schemas.ts';
 import {
   dueReviews,
   getProblemState,
   listProgress,
   logFocusSession,
   reviewProblem,
+  reviewQueue,
   updateProblem,
   type MutationResult,
 } from '../services/progress.ts';
@@ -52,9 +60,11 @@ export async function studyRoutes(app: FastifyInstance, { db }: AppContext) {
     );
   });
 
-  app.get('/api/reviews/due', async (request) => ({
-    reviews: dueReviews(db, currentUser(request)),
-  }));
+  app.get('/api/reviews/due', async (request): Promise<ReviewQueue> => {
+    const user = currentUser(request);
+    const { all } = dueReviewsQuery.parse(request.query);
+    return all ? { reviews: dueReviews(db, user), backlog: 0 } : reviewQueue(db, user);
+  });
 
   app.post('/api/reviews/:slug', async (request) => {
     const user = currentUser(request);

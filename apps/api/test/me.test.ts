@@ -157,11 +157,15 @@ describe('backup com rascunhos de código', () => {
     const legacy = structuredClone(data);
     delete legacy.problems[0].code;
     delete legacy.problems[0].codeLanguage;
+    delete legacy.settings.reviewLimit;
     const c = await registeredClient(t.app, 'joana');
+    await c.patch('/api/me/settings', { reviewLimit: 25 });
     expect((await c.post('/api/me/import', legacy)).statusCode).toBe(200);
     expect((await c.get('/api/progress/two-sum')).json()).toMatchObject({
       code: '',
       codeLanguage: null,
     });
+    // Sem o campo no backup, o limite atual da conta é mantido.
+    expect((await c.get('/api/auth/me')).json().user.reviewLimit).toBe(25);
   });
 });

@@ -14,6 +14,7 @@ import {
   type LocalDate,
   type ProblemStatus,
   type ReviewCard,
+  type ReviewQueue,
   type ReviewRating,
   type TemplateLanguage,
 } from '@algoky/shared';
@@ -235,9 +236,11 @@ export function dueReviews(db: Database, user: User, now = new Date()): DueRevie
        FROM review_cards r
        LEFT JOIN user_problems p ON p.user_id = r.user_id AND p.slug = r.slug
        WHERE r.user_id = ? AND r.due_date <= ?
-       ORDER BY r.due_date, r.slug`,
+       -- Atraso em relação ao intervalo: 3 dias de atraso pesam mais num cartão
+       -- de 2 dias do que num de 60.
+       ORDER BY (julianday(?) - julianday(r.due_date) + 1) / MAX(r.interval_days, 1) DESC, r.due_date, r.slug`,
     )
-    .all(today, user.id, today) as Array<{
+    .all(today, user.id, today, today) as Array<{
     slug: string;
     ease: number;
     interval_days: number;
@@ -261,6 +264,19 @@ export function dueReviews(db: Database, user: User, now = new Date()): DueRevie
         lastReviewedAt: r.last_reviewed_at,
       },
     }));
+}
+
+/** Fila de hoje: aplica o limite diário, descontando o que já foi revisado. */
+export function reviewQueue(db: Database, user: User, now = new Date()): ReviewQueue {
+  const due = dueReviews(db, user, now);
+  if (user.reviewLimit === null) return { reviews: due, backlog: 0 };
+  const { done } = db
+    .prepare(
+      "SELECT COUNT(DISTINCT slug) AS done FROM activity WHERE user_id = ? AND type = 'review' AND local_date = ?",
+    )
+    .get(user.id, toLocalDate(now, user.timezone)) as { done: number };
+  const reviews = due.slice(0, Math.max(0, user.reviewLimit - done));
+  return { reviews, backlog: due.length - reviews.length };
 }
 
 export function reviewProblem(

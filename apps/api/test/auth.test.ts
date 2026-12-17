@@ -14,6 +14,7 @@ describe('autenticação', () => {
       username: 'ana',
       displayName: 'ana',
       dailyGoal: 2,
+      reviewLimit: 10,
       timezone: 'America/Sao_Paulo',
     });
     expect(me.json().user).not.toHaveProperty('passwordHash');

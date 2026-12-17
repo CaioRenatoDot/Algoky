@@ -1,10 +1,10 @@
 import type {
   Dashboard,
-  DueReview,
   FocusSession,
   MutationResponse,
   ProblemState,
   ProblemStatus,
+  ReviewQueue,
   ReviewRating,
   TemplateLanguage,
   User,
@@ -107,10 +107,11 @@ export function useProgress(enabled = true) {
   });
 }
 
-export function useDueReviews() {
+/** Fila de hoje; com `all`, inclui o que passou do limite diário. */
+export function useDueReviews(all = false) {
   return useQuery({
-    queryKey: keys.reviews,
-    queryFn: async () => (await api.get<{ reviews: DueReview[] }>('/api/reviews/due')).reviews,
+    queryKey: [...keys.reviews, { all }],
+    queryFn: () => api.get<ReviewQueue>(`/api/reviews/due${all ? '?all=1' : ''}`),
   });
 }
 
@@ -226,6 +227,7 @@ export function useUpdateSettings() {
     onSuccess: ({ user }) => {
       qc.setQueryData(keys.me, user);
       void qc.invalidateQueries({ queryKey: keys.dashboard });
+      void qc.invalidateQueries({ queryKey: keys.reviews });
     },
   });
 }

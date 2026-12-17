@@ -19,6 +19,8 @@ describe('migrações', () => {
     const row = db
       .prepare('SELECT status, notes, code, code_language FROM user_problems')
       .get() as Record<string, unknown>;
+    const user = db.prepare('SELECT review_limit FROM users').get() as { review_limit: number };
+    expect(user.review_limit).toBe(10);
     expect({ ...row }).toEqual({ status: 'solved', notes: 'nota', code: '', code_language: null });
     expect((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version).toBe(
       MIGRATIONS.length,

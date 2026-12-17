@@ -72,4 +72,7 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE user_problems ADD COLUMN code TEXT NOT NULL DEFAULT '';
   ALTER TABLE user_problems ADD COLUMN code_language TEXT CHECK (code_language IN ('python', 'typescript', 'java'));
   `,
+  /* 3: limite diário de revisões (NULL = sem limite) */ `
+  ALTER TABLE users ADD COLUMN review_limit INTEGER DEFAULT 10;
+  `,
 ];

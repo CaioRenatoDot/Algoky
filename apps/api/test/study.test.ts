@@ -80,6 +80,17 @@ describe('revisões e foco', () => {
     expect(res.data.review.repetitions).toBe(1);
   });
 
+  it('?all=1 ignora o limite diário', async () => {
+    await client.patch('/api/me/settings', { reviewLimit: 1 });
+    for (const slug of ['two-sum', '3sum'])
+      await client.patch(`/api/progress/${slug}`, { status: 'solved' });
+    t.db.prepare("UPDATE review_cards SET due_date = '2020-01-01'").run();
+    const limited = (await client.get('/api/reviews/due')).json();
+    expect([limited.reviews.length, limited.backlog]).toEqual([1, 1]);
+    const all = (await client.get('/api/reviews/due?all=1')).json();
+    expect([all.reviews.length, all.backlog]).toEqual([2, 0]);
+  });
+
   it('registra sessões de foco com XP proporcional', async () => {
     const res = await client.post('/api/focus', { minutes: 25, slug: 'two-sum' });
     expect(res.statusCode).toBe(201);

@@ -88,6 +88,7 @@ Base: `/api`. Todas as requisições e respostas são JSON. Os tipos completos e
   "displayName": "Ana",
   "timezone": "America/Sao_Paulo",
   "dailyGoal": 2,
+  "reviewLimit": 10,
   "preferredLanguage": "python",
   "leetcodeUsername": null,
   "createdAt": "2026-11-11T03:16:45.460Z"
@@ -108,7 +109,8 @@ Tudo o que o painel precisa, numa chamada:
 | `totals`          | Resolvidos (total e por dificuldade), tentados, revisões, minutos de foco, total do catálogo |
 | `byPattern`       | Progresso por padrão, na ordem da trilha                                                     |
 | `heatmap`         | `{ date, count, xp }` dos últimos 371 dias (só os dias com atividade)                        |
-| `reviewsDue`      | Revisões vencidas                                                                            |
+| `reviewsDue`      | Revisões sugeridas para hoje (limite diário aplicado)                                        |
+| `reviewsBacklog`  | Revisões vencidas fora do limite de hoje                                                     |
 | `suggestion`      | Slug do próximo problema sugerido (ou `null`)                                                |
 | `recent`          | Últimas 12 atividades                                                                        |
 | `achievements`    | Todas as conquistas com `unlockedAt` (ou `null`) e progresso `current/target`                |
@@ -158,7 +160,7 @@ Resposta: envelope de mutação com `data: ProblemState`. `404` para slugs fora 
 
 ### `GET /api/reviews/due` 🔒
 
-`{ "reviews": DueReview[] }`, ordenadas pelo vencimento:
+`{ "reviews": DueReview[], "backlog": number }`. As revisões vêm das mais urgentes para as menos (atraso em relação ao intervalo), até o limite diário do usuário; `backlog` conta as vencidas que ficaram de fora. `?all=1` ignora o limite.
 
 ```json
 {
@@ -194,12 +196,13 @@ Qualquer subconjunto de:
   "displayName": "Ana",
   "timezone": "Europe/Lisbon",
   "dailyGoal": 3,
+  "reviewLimit": 15,
   "preferredLanguage": "typescript",
   "leetcodeUsername": "ana-lc"
 }
 ```
 
-`dailyGoal` vai de 1 a 20; `leetcodeUsername` aceita `null`. Resposta: `{ "user": User }`.
+`dailyGoal` vai de 1 a 20; `reviewLimit`, de 1 a 100 ou `null` (sem limite); `leetcodeUsername` aceita `null`. Resposta: `{ "user": User }`.
 
 ### `POST /api/me/password` 🔒
 

@@ -18,6 +18,8 @@ export interface User {
   displayName: string;
   timezone: string;
   dailyGoal: number;
+  /** Máximo de revisões sugeridas por dia; null = sem limite. */
+  reviewLimit: number | null;
   preferredLanguage: TemplateLanguage;
   leetcodeUsername: string | null;
   createdAt: string;
@@ -47,6 +49,13 @@ export interface DueReview {
   notes: string;
   /** Dias de atraso (0 = vence hoje). */
   overdueDays: number;
+}
+
+export interface ReviewQueue {
+  /** Revisões sugeridas para hoje, das mais urgentes para as menos. */
+  reviews: DueReview[];
+  /** Revisões vencidas que ficaram fora do limite de hoje. */
+  backlog: number;
 }
 
 export interface FocusSession {
@@ -96,7 +105,10 @@ export interface Dashboard {
   totals: Totals;
   byPattern: PatternProgress[];
   heatmap: HeatmapDay[];
+  /** Revisões sugeridas para hoje, já com o limite diário aplicado. */
   reviewsDue: number;
+  /** Revisões vencidas que ficaram fora do limite de hoje. */
+  reviewsBacklog: number;
   suggestion: string | null;
   recent: ActivityEntry[];
   achievements: AchievementProgress[];
