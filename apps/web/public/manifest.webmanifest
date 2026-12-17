@@ -1,0 +1,27 @@
+{
+  "name": "Algoky · Estude LeetCode com constância",
+  "short_name": "Algoky",
+  "description": "Trilha de padrões, problemas do LeetCode, revisão espaçada e código rodando no navegador.",
+  "lang": "pt-BR",
+  "id": "/app",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f3",
+  "theme_color": "#f7f6f3",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Revisão do dia", "url": "/app/revisao" },
+    { "name": "Problemas", "url": "/app/problemas" },
+    { "name": "Trilha", "url": "/app/trilha" }
+  ]
+}
