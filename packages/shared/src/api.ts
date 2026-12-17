@@ -136,3 +136,24 @@ export interface MutationResponse<T> {
 export interface ApiErrorBody {
   error: { code: string; message: string };
 }
+
+/** Resultado de marcar como resolvidos os problemas trazidos do LeetCode. */
+export interface LeetCodeImportResult {
+  /** Passaram a contar como resolvidos agora. */
+  imported: string[];
+  /** Já estavam resolvidos; nada mudou. */
+  alreadySolved: string[];
+  /** Não existem no catálogo. */
+  unknown: string[];
+  /** Revisões agendadas, espalhadas a partir de amanhã. */
+  reviewsScheduled: number;
+}
+
+/** Soluções aceitas mais recentes do perfil público no LeetCode. */
+export interface LeetCodeRecent {
+  username: string;
+  /** As que estão no catálogo, da mais recente para a mais antiga. */
+  slugs: string[];
+  /** Quantas eram de problemas fora do catálogo. */
+  outsideCatalog: number;
+}

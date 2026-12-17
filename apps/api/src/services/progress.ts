@@ -1,5 +1,7 @@
 import {
+  IMPORT_REVIEWS_PER_DAY,
   PROBLEMS_BY_SLUG,
+  addDays,
   REVIEW_XP,
   SOLVE_XP,
   focusXp,
@@ -9,6 +11,7 @@ import {
   type ActivityType,
   type DueReview,
   type FocusSession,
+  type LeetCodeImportResult,
   type ProblemState,
   type ReviewCardDto,
   type LocalDate,
@@ -224,6 +227,58 @@ export function updateProblem(
     );
 
     return { data: getProblemState(db, user.id, slug)!, xpGained };
+  });
+}
+
+/**
+ * Marca como resolvidos problemas que a pessoa já fez no LeetCode antes de usar
+ * o Algoky. Não dá XP nem conta para streak ou meta do dia (não foram resolvidos
+ * hoje); as revisões, se pedidas, entram aos poucos a partir de amanhã para não
+ * lotar a fila.
+ */
+export function importSolved(
+  db: Database,
+  user: User,
+  slugs: string[],
+  { scheduleReviews }: { scheduleReviews: boolean },
+  now = new Date(),
+): MutationResult<LeetCodeImportResult> {
+  const today = toLocalDate(now, user.timezone);
+  const nowIso = now.toISOString();
+  const result: LeetCodeImportResult = {
+    imported: [],
+    alreadySolved: [],
+    unknown: [],
+    reviewsScheduled: 0,
+  };
+
+  return transaction(db, () => {
+    for (const slug of new Set(slugs)) {
+      if (!PROBLEMS_BY_SLUG.has(slug)) {
+        result.unknown.push(slug);
+        continue;
+      }
+      const current = getProblemState(db, user.id, slug);
+      if (current?.status === 'solved') {
+        result.alreadySolved.push(slug);
+        continue;
+      }
+      db.prepare(
+        `INSERT INTO user_problems (user_id, slug, status, notes, confidence, starred, code, code_language, first_solved_at, updated_at)
+         VALUES (?, ?, 'solved', '', NULL, 0, '', NULL, ?, ?)
+         ON CONFLICT (user_id, slug) DO UPDATE SET
+           status = 'solved',
+           first_solved_at = COALESCE(user_problems.first_solved_at, excluded.first_solved_at),
+           updated_at = excluded.updated_at`,
+      ).run(user.id, slug, nowIso, nowIso);
+      result.imported.push(slug);
+      if (scheduleReviews && !current?.review) {
+        const day = 1 + Math.floor(result.reviewsScheduled / IMPORT_REVIEWS_PER_DAY);
+        saveCard(db, user.id, slug, { ...newCard(today), dueDate: addDays(today, day) }, null);
+        result.reviewsScheduled++;
+      }
+    }
+    return { data: result, xpGained: 0 };
   });
 }
 

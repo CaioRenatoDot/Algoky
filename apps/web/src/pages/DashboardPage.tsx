@@ -294,7 +294,22 @@ export default function DashboardPage() {
           </span>
         }
         title={`${greeting()}, ${me?.displayName ?? ''}`}
-        description={motivation(d)}
+        description={
+          d.totals.solved === 0 && d.recent.length === 0 ? (
+            <>
+              {motivation(d)} Já resolveu problemas no LeetCode?{' '}
+              <Link
+                to="/app/configuracoes#importar"
+                className="font-medium text-accent hover:underline"
+              >
+                Importe seu progresso
+              </Link>
+              .
+            </>
+          ) : (
+            motivation(d)
+          )
+        }
         actions={
           !d.plan && (
             <ButtonLink

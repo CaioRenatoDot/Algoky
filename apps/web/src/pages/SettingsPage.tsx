@@ -1,10 +1,11 @@
 import { TEMPLATE_LANGUAGES, type TemplateLanguage, type User } from '@algoky/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, MonitorDown, Monitor, Moon, Sun, Upload } from 'lucide-react';
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Page, PageHeader } from '../components/AppShell.tsx';
+import { LeetCodeImport } from '../components/LeetCodeImport.tsx';
 import { Button, buttonClass } from '../components/ui/Button.tsx';
 import { Card } from '../components/ui/Card.tsx';
 import { Field, Input } from '../components/ui/Field.tsx';
@@ -23,16 +24,18 @@ const LANG_LABEL: Record<TemplateLanguage, string> = {
 };
 
 function Section({
+  id,
   title,
   description,
   children,
 }: {
+  id?: string;
   title: string;
   description?: string;
   children: ReactNode;
 }) {
   return (
-    <Card className="grid gap-6 p-6 md:grid-cols-[240px_1fr]">
+    <Card id={id} className="scroll-mt-24 grid gap-6 p-6 md:grid-cols-[240px_1fr]">
       <div>
         <h2 className="font-semibold">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
@@ -432,6 +435,11 @@ function InstallSetting() {
 
 export default function SettingsPage() {
   const { data: me } = useMe();
+  const { hash } = useLocation();
+  // Links como /app/configuracoes#importar levam direto à seção.
+  useEffect(() => {
+    if (me && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [me, hash]);
   if (!me) return <PageLoader />;
   return (
     <Page className="max-w-4xl">
@@ -446,6 +454,13 @@ export default function SettingsPage() {
         </Section>
         <Section title="Estudo" description="Ajuste a plataforma ao seu ritmo.">
           <StudySettings me={me} />
+        </Section>
+        <Section
+          id="importar"
+          title="Importar do LeetCode"
+          description="Traga o que você já resolveu antes de usar o Algoky."
+        >
+          <LeetCodeImport me={me} />
         </Section>
         <Section title="Aparência">
           <ThemeSetting />

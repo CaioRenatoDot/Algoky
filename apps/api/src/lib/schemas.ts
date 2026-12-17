@@ -1,4 +1,5 @@
 import {
+  IMPORT_MAX,
   PROBLEM_STATUSES,
   REVIEW_RATINGS,
   TEMPLATE_LANGUAGES,
@@ -85,4 +86,12 @@ export const focusBody = z.object({
     .regex(/^[a-z0-9-]{1,120}$/)
     .nullable()
     .optional(),
+});
+
+export const leetcodeImportBody = z.object({
+  slugs: z
+    .array(z.string().trim().min(1).max(120))
+    .min(1, 'Nenhum problema para importar.')
+    .max(IMPORT_MAX, `Importe no máximo ${IMPORT_MAX} problemas de uma vez.`),
+  scheduleReviews: z.boolean().default(true),
 });
