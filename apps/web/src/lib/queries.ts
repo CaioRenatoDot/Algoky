@@ -6,9 +6,11 @@ import type {
   ProblemState,
   ProblemStatus,
   ReviewRating,
+  TemplateLanguage,
   User,
 } from '@algoky/shared';
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { ApiError, api } from './api.ts';
 import { celebrate } from './celebrate.ts';
 
@@ -136,6 +138,8 @@ export interface ProblemPatch {
   notes?: string;
   confidence?: number | null;
   starred?: boolean;
+  code?: string;
+  codeLanguage?: TemplateLanguage | null;
 }
 
 export function useUpdateProblem() {
@@ -148,6 +152,52 @@ export function useUpdateProblem() {
         new Map(prev).set(state.slug, state),
       ),
   );
+}
+
+const EMPTY_STATE: Omit<ProblemState, 'slug'> = {
+  status: 'todo',
+  notes: '',
+  confidence: null,
+  starred: false,
+  code: '',
+  codeLanguage: null,
+  firstSolvedAt: null,
+  updatedAt: '',
+  review: null,
+};
+
+/**
+ * Salvamento silencioso de rascunhos (código, linguagem, notas): atualiza o
+ * cache do progresso sem invalidar o dashboard nem disparar comemorações.
+ * O cache muda antes da resposta, então sair e voltar logo em seguida mostra o
+ * texto mais recente.
+ */
+export function useSaveDraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      slug,
+      patch,
+    }: {
+      slug: string;
+      patch: Pick<ProblemPatch, 'code' | 'codeLanguage' | 'notes'>;
+    }) => api.patch<MutationResponse<ProblemState>>(`/api/progress/${slug}`, patch),
+    onMutate: ({ slug, patch }) => {
+      qc.setQueryData<Map<string, ProblemState>>(
+        keys.progress,
+        (prev) =>
+          prev && new Map(prev).set(slug, { ...EMPTY_STATE, ...prev.get(slug), slug, ...patch }),
+      );
+    },
+    onError: () =>
+      toast.error('Não foi possível salvar o rascunho. Verifique sua conexão.', {
+        id: 'draft-error',
+      }),
+    onSuccess: ({ data }) =>
+      qc.setQueryData<Map<string, ProblemState>>(keys.progress, (prev) =>
+        new Map(prev).set(data.slug, data),
+      ),
+  });
 }
 
 export function useReview() {
