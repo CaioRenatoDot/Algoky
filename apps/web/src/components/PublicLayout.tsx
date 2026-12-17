@@ -13,6 +13,7 @@ const NAV = [
   { to: '/comece-aqui', label: 'Comece aqui' },
   { to: '/padroes', label: 'Padrões' },
   { to: '/problemas', label: 'Problemas' },
+  { to: '/quiz', label: 'Quiz' },
   { to: '/guias', label: 'Guias' },
   { to: '/big-o', label: 'Big-O' },
 ];
@@ -56,7 +57,10 @@ export function PublicHeader() {
           <Link to="/" aria-label="Algoky, início">
             <Logo size="sm" />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm md:flex" aria-label="Principal">
+          <nav
+            className="hidden items-center gap-6 text-sm whitespace-nowrap lg:flex"
+            aria-label="Principal"
+          >
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
@@ -81,11 +85,11 @@ export function PublicHeader() {
             <Search className="h-4 w-4" />
           </button>
           <ThemeToggle />
-          <div className="hidden items-center gap-2 md:flex">{account}</div>
+          <div className="hidden items-center gap-2 lg:flex">{account}</div>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-text md:hidden"
+            className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-text lg:hidden"
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={open}
             aria-controls="menu-mobile"
@@ -96,7 +100,7 @@ export function PublicHeader() {
       </div>
       <div
         id="menu-mobile"
-        className={clsx('border-t border-border bg-bg md:hidden', !open && 'hidden')}
+        className={clsx('border-t border-border bg-bg lg:hidden', !open && 'hidden')}
       >
         <nav className="mx-auto flex max-w-6xl flex-col px-4 py-2" aria-label="Principal (mobile)">
           {NAV.map((item) => (

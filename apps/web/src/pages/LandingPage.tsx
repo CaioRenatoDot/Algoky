@@ -1,4 +1,4 @@
-import { PATTERNS, PATTERNS_BY_ID, PROBLEMS } from '@algoky/shared';
+import { PATTERNS, PATTERNS_BY_ID, PROBLEMS, QUIZ } from '@algoky/shared';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { DotPattern } from '../components/DotPattern.tsx';
@@ -59,7 +59,15 @@ export function LandingPage() {
               .
             </p>
           </div>
-          <PatternRecognizer />
+          <div>
+            <PatternRecognizer />
+            <Link
+              to="/quiz"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-text"
+            >
+              Treinar com mais {QUIZ.length} enunciados no quiz <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import {
   ListChecks,
   LogOut,
   Map as MapIcon,
+  Puzzle,
   Search,
   Settings,
   Timer,
@@ -35,6 +36,7 @@ const NAV: NavItem[] = [
   { to: '/app/problemas', label: 'Problemas', icon: ListChecks, mobile: true },
   { to: '/app/revisao', label: 'Revisão', icon: Brain, mobile: true },
   { to: '/app/foco', label: 'Foco', icon: Timer, mobile: true },
+  { to: '/app/quiz', label: 'Quiz', icon: Puzzle },
   { to: '/app/conquistas', label: 'Conquistas', icon: Trophy },
   { to: '/app/configuracoes', label: 'Configurações', icon: Settings },
 ];

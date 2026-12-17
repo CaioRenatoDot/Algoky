@@ -23,6 +23,7 @@ const APP_PAGES: Array<[title: string, to: string, extra?: string]> = [
   ['Problemas', '/app/problemas', 'catálogo'],
   ['Revisão', '/app/revisao', 'revisar'],
   ['Foco', '/app/foco', 'timer pomodoro'],
+  ['Quiz: qual é o padrão?', '/app/quiz', 'treino reconhecer'],
   ['Conquistas', '/app/conquistas'],
   ['Configurações', '/app/configuracoes', 'tema senha meta perfil'],
 ];
@@ -30,6 +31,7 @@ const PUBLIC_PAGES: typeof APP_PAGES = [
   ['Comece aqui', '/comece-aqui', 'iniciante'],
   ['Padrões', '/padroes', 'trilha'],
   ['Problemas', '/problemas', 'catálogo'],
+  ['Quiz: qual é o padrão?', '/quiz', 'treino reconhecer'],
 ];
 const SHARED_PAGES: typeof APP_PAGES = [
   ['Guias', '/guias'],
