@@ -108,6 +108,7 @@ Tudo o que o painel precisa, numa chamada:
 | `dailyGoal`       | `{ target, done, focusMinutes }` de hoje                                                     |
 | `totals`          | Resolvidos (total e por dificuldade), tentados, revisões, minutos de foco, total do catálogo |
 | `byPattern`       | Progresso por padrão, na ordem da trilha                                                     |
+| `weakPatterns`    | Até 3 padrões mais esquecidos nas revisões de 90 dias: `{ pattern, reviews, again, hard }`   |
 | `heatmap`         | `{ date, count, xp }` dos últimos 371 dias (só os dias com atividade)                        |
 | `reviewsDue`      | Revisões sugeridas para hoje (limite diário aplicado)                                        |
 | `reviewsBacklog`  | Revisões vencidas fora do limite de hoje                                                     |

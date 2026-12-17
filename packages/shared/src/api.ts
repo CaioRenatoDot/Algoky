@@ -4,6 +4,7 @@
  */
 import type { LevelInfo, StreakInfo } from './gamification.ts';
 import type { PatternProgress } from './roadmap.ts';
+import type { WeakPattern } from './weakPatterns.ts';
 import type {
   ActivityType,
   LocalDate,
@@ -104,6 +105,8 @@ export interface Dashboard {
   dailyGoal: { target: number; done: number; focusMinutes: number };
   totals: Totals;
   byPattern: PatternProgress[];
+  /** Padrões mais esquecidos nas revisões recentes, do pior para o melhor. */
+  weakPatterns: WeakPattern[];
   heatmap: HeatmapDay[];
   /** Revisões sugeridas para hoje, já com o limite diário aplicado. */
   reviewsDue: number;

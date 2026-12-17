@@ -132,6 +132,18 @@ describe('limite diário de revisões', () => {
   });
 });
 
+describe('pontos fracos', () => {
+  it('considera só as revisões dos últimos 90 dias', () => {
+    const day = (n: number) => new Date(Date.UTC(2026, 0, 1 + n, 15));
+    updateProblem(db, user, '3sum', { status: 'solved' }, day(0));
+    for (const n of [1, 2, 3]) reviewProblem(db, user, '3sum', 'again', day(n));
+    expect(dashboard(db, user, day(4)).weakPatterns).toEqual([
+      { pattern: 'two-pointers', reviews: 3, again: 3, hard: 0 },
+    ]);
+    expect(dashboard(db, user, day(120)).weakPatterns).toEqual([]);
+  });
+});
+
 describe('tentativas', () => {
   it('registra no máximo uma tentativa por problema por dia', () => {
     updateProblem(db, user, 'two-sum', { status: 'attempted' }, at('2026-11-01T15:00:00Z'));
