@@ -3,9 +3,17 @@ import { toast } from 'sonner';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+type Cannon = (options?: import('canvas-confetti').Options) => Promise<null> | null;
+let cannon: Cannon | undefined;
+
 async function confetti(big = false) {
   if (reducedMotion()) return;
-  const { default: fire } = await import('canvas-confetti');
+  // Sem web worker: o padrão da lib cria um worker via blob:, bloqueado pela CSP.
+  cannon ??= (await import('canvas-confetti')).default.create(undefined, {
+    resize: true,
+    useWorker: false,
+  });
+  const fire = cannon;
   const colors = ['#c8372d', '#ef5a4c', '#f6c6bc', '#12a594', '#d18a00'];
   void fire({
     particleCount: big ? 160 : 70,

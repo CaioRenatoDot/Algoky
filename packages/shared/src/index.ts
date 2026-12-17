@@ -14,3 +14,4 @@ export * from './pageMeta.ts';
 export * from './weakPatterns.ts';
 export * from './content/quiz.ts';
 export * from './studyPlan.ts';
+export * from './mockInterview.ts';
