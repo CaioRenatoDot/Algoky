@@ -51,7 +51,7 @@ export function PublicHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg [view-transition-name:app-header]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link to="/" aria-label="Algoky, início">
