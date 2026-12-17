@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,6 +13,9 @@ beforeAll(async () => {
     '<head><!-- meta:start --><title>Padrão</title><!-- meta:end --></head><div id="root"></div>',
   );
   writeFileSync(join(dir, 'favicon.svg'), '<svg/>');
+  mkdirSync(join(dir, 'assets'));
+  writeFileSync(join(dir, 'assets', 'runner.worker-AbC_1.js'), 'self.onmessage = null;');
+  writeFileSync(join(dir, 'assets', 'index-XyZ.js'), 'console.log(1);');
   t = await createTestApp({ WEB_DIST: dir });
 });
 afterAll(async () => {
@@ -61,5 +64,23 @@ describe('HTML por rota', () => {
     expect((await get('/robots.txt')).body).toContain('/sitemap.xml');
     expect((await get('/favicon.svg')).body).toBe('<svg/>');
     expect((await get('/assets/antigo.js')).statusCode).toBe(404);
+  });
+});
+
+describe('CSP do executor de código', () => {
+  it('o worker pode usar eval, mas não acessar a rede', async () => {
+    const res = await get('/assets/runner.worker-AbC_1.js');
+    expect(res.statusCode).toBe(200);
+    const csp = res.headers['content-security-policy'];
+    expect(csp).toContain("'unsafe-eval'");
+    expect(csp).toContain("connect-src 'none'");
+  });
+
+  it('o resto do site continua sem eval', async () => {
+    for (const url of ['/assets/index-XyZ.js', '/']) {
+      const csp = (await get(url)).headers['content-security-policy'];
+      expect(csp).toContain("script-src 'self'");
+      expect(csp).not.toContain('unsafe-eval');
+    }
   });
 });

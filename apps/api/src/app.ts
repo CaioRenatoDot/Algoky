@@ -20,6 +20,13 @@ import { authRoutes } from './routes/auth.ts';
 import { meRoutes } from './routes/me.ts';
 import { studyRoutes } from './routes/study.ts';
 
+const RUNNER_WORKER = /^\/assets\/runner\.worker-[\w-]+\.js$/;
+const RUNNER_CSP = [
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'",
+  "connect-src 'none'",
+].join('; ');
+
 export interface AppContext {
   db: Database;
   config: Config;
@@ -50,6 +57,13 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
       },
     },
     crossOriginEmbedderPolicy: false,
+  });
+  // O worker que executa o código do usuário ganha uma CSP própria: precisa de
+  // eval para rodar o código, mas não pode acessar a rede (nem a API com a sessão).
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (RUNNER_WORKER.test(request.url.split('?')[0]!))
+      reply.header('content-security-policy', RUNNER_CSP);
+    return payload;
   });
   await app.register(compress, { global: true, threshold: 1024 });
   await app.register(cookie);

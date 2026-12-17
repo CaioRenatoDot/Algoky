@@ -2,8 +2,11 @@ import {
   PATTERNS_BY_ID,
   PROBLEMS_BY_SLUG,
   PROBLEM_HINTS,
+  RUN_SPECS,
   TEMPLATE_LANGUAGES,
   leetcodeUrl,
+  starterCode,
+  type RunSpec,
   type ProblemState,
   type ProblemStatus,
   type TemplateLanguage,
@@ -17,11 +20,13 @@ import {
   Eye,
   FileCode2,
   Lightbulb,
+  Play,
   Timer,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CodeEditor } from '../components/CodeEditor.tsx';
+import { ProblemStatement, RunResults, canRun, useCodeRunner } from '../components/CodeRunner.tsx';
 import { RichText } from '../components/RichText.tsx';
 import { DifficultyBadge } from '../components/ui/Badge.tsx';
 import { Button, buttonClass } from '../components/ui/Button.tsx';
@@ -111,6 +116,8 @@ function ProblemHints({ hints }: { hints: readonly string[] }) {
   );
 }
 
+const EMPTY_SPEC: RunSpec = { fn: '', params: [], returns: 'void', statement: [], cases: [] };
+
 export default function WorkspacePage() {
   const { slug } = useParams();
   const problem = slug ? PROBLEMS_BY_SLUG.get(slug) : undefined;
@@ -147,7 +154,13 @@ function Workspace({
   const [language, setLanguage] = useState<TemplateLanguage>(
     initialState?.codeLanguage ?? preferred,
   );
-  const [code, setCode] = useState(initialState?.code ?? '');
+  const spec: RunSpec | undefined = RUN_SPECS[slug];
+  // Sem código salvo, o editor começa com a assinatura do LeetCode.
+  const [code, setCode] = useState(
+    () =>
+      initialState?.code ||
+      (spec ? starterCode(spec, initialState?.codeLanguage ?? preferred) : ''),
+  );
   const [notes, setNotes] = useState(initialState?.notes ?? '');
   const [copied, setCopied] = useState(false);
 
@@ -163,6 +176,16 @@ function Workspace({
   const changeLanguage = (next: TemplateLanguage) => {
     setLanguage(next);
     saveDraft.mutate({ slug, patch: { codeLanguage: next } });
+    // Assinatura intocada acompanha a troca de linguagem.
+    if (spec && (!code.trim() || code === starterCode(spec, language)))
+      setCode(starterCode(spec, next));
+  };
+  const insertSignature = () => {
+    if (!spec) return;
+    const signature = starterCode(spec, language);
+    const next = code.trim() ? `${code.trimEnd()}\n\n${signature}` : signature;
+    setCode(next);
+    codeSave.schedule(next);
   };
   const insertTemplate = () => {
     const template = pattern.templates[language];
@@ -176,6 +199,26 @@ function Workspace({
     setTimeout(() => setCopied(false), 1500);
   };
   const setStatus = (status: ProblemStatus) => update.mutate({ slug, patch: { status } });
+  const runner = useCodeRunner(spec ?? EMPTY_SPEC);
+  const runnable = !!spec && canRun(language);
+  const running = runner.state.status === 'busy';
+  const run = () => {
+    if (runnable) void runner.run(code, language);
+  };
+
+  // Ctrl+Enter (⌘+Enter) roda os testes, mesmo com o foco no editor.
+  useEffect(() => {
+    if (!spec) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (canRun(language)) void runner.run(code, language);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [spec, runner, code, language]);
 
   return (
     <div className="flex min-h-[calc(100dvh-57px)] flex-col lg:h-dvh lg:min-h-0">
@@ -218,20 +261,32 @@ function Workspace({
             rel="noreferrer"
             className={buttonClass('primary', 'sm')}
           >
-            Enunciado e envio <ExternalLink className="h-3.5 w-3.5" />
+            {spec ? 'Abrir no LeetCode' : 'Enunciado e envio'}{' '}
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
       </header>
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(320px,380px)_minmax(0,1fr)]">
         <aside className="space-y-6 overflow-y-auto border-b border-border p-4 sm:p-6 lg:border-b-0 lg:border-r">
-          <section>
-            <h2 className="text-sm font-semibold">Como usar</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              Leia o enunciado no LeetCode, planeje e escreva sua solução aqui. O código e as notas
-              são salvos automaticamente; para enviar, copie o código para o LeetCode.
-            </p>
-          </section>
+          {spec ? (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold">Enunciado</h2>
+              <ProblemStatement spec={spec} />
+              <p className="mt-3 text-xs text-muted">
+                Rode os testes aqui mesmo. Para enviar, copie o código para o LeetCode: a assinatura
+                já é a mesma.
+              </p>
+            </section>
+          ) : (
+            <section>
+              <h2 className="text-sm font-semibold">Como usar</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                Leia o enunciado no LeetCode, planeje e escreva sua solução aqui. O código e as
+                notas são salvos automaticamente; para enviar, copie o código para o LeetCode.
+              </p>
+            </section>
+          )}
 
           <section className="space-y-2">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
@@ -316,8 +371,13 @@ function Workspace({
               onChange={changeLanguage}
               options={TEMPLATE_LANGUAGES.map((l) => ({ value: l, label: LANG_LABEL[l] }))}
             />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <SaveStatus status={codeSave.status} />
+              {spec && (
+                <Button size="sm" variant="ghost" onClick={insertSignature}>
+                  Assinatura
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -337,9 +397,25 @@ function Workspace({
               >
                 {copied ? 'Copiado' : 'Copiar'}
               </Button>
+              {spec && (
+                <Button
+                  size="sm"
+                  icon={<Play className="h-4 w-4" />}
+                  onClick={run}
+                  loading={running}
+                  disabled={!runnable || !code.trim()}
+                  title={
+                    runnable
+                      ? 'Executar os testes (Ctrl+Enter)'
+                      : 'Java ainda não roda no navegador'
+                  }
+                >
+                  Executar
+                </Button>
+              )}
             </div>
           </div>
-          <div className="min-h-0 flex-1">
+          <div className="min-h-[320px] flex-1 overflow-hidden lg:min-h-0">
             <CodeEditor
               value={code}
               language={language}
@@ -349,6 +425,23 @@ function Workspace({
               }}
             />
           </div>
+          {spec && (
+            <div className="shrink-0 border-t border-border px-4 py-3 sm:px-6 lg:max-h-[40vh] lg:overflow-y-auto">
+              {runnable ? (
+                <RunResults
+                  spec={spec}
+                  state={runner.state}
+                  solved={state?.status === 'solved'}
+                  onMarkSolved={() => setStatus('solved')}
+                />
+              ) : (
+                <p className="text-sm text-muted">
+                  {LANG_LABEL[language]} ainda não roda no navegador. Troque para TypeScript para
+                  testar aqui.
+                </p>
+              )}
+            </div>
+          )}
         </section>
       </div>
     </div>
