@@ -9,10 +9,16 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function createTestApp(env: Record<string, string> = {}): Promise<TestApp> {
+/** Nos testes nada sai para a internet: quem precisa de rede injeta um fetch falso. */
+const offlineFetch: typeof fetch = () => Promise.reject(new Error('rede bloqueada nos testes'));
+
+export async function createTestApp(
+  env: Record<string, string> = {},
+  fetchImpl: typeof fetch = offlineFetch,
+): Promise<TestApp> {
   const config = loadConfig({ NODE_ENV: 'test', DATABASE_PATH: ':memory:', ...env });
   const db = openDatabase(config.databasePath);
-  const app = await buildApp({ db, config });
+  const app = await buildApp({ db, config, fetch: fetchImpl });
   return {
     app,
     db,

@@ -32,6 +32,8 @@ const runnerCsp = (origin: string) =>
 export interface AppContext {
   db: Database;
   config: Config;
+  /** fetch para serviços externos (LeetCode); os testes injetam um falso. */
+  fetch?: typeof fetch;
 }
 
 export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {

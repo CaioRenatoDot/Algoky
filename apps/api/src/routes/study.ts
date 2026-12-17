@@ -3,10 +3,11 @@ import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../app.ts';
 import type { Database } from '../db/database.ts';
 import { currentUser, requireAuth } from '../lib/auth.ts';
-import { notFound } from '../lib/errors.ts';
+import { badRequest, notFound } from '../lib/errors.ts';
 import {
   dueReviewsQuery,
   focusBody,
+  leetcodeImportBody,
   problemPatchBody,
   reviewBody,
   slugParams,
@@ -14,6 +15,7 @@ import {
 import {
   dueReviews,
   getProblemState,
+  importSolved,
   listProgress,
   logFocusSession,
   reviewProblem,
@@ -21,6 +23,7 @@ import {
   updateProblem,
   type MutationResult,
 } from '../services/progress.ts';
+import { recentAccepted } from '../services/leetcode.ts';
 import { dashboard, progressSummary, syncAchievements } from '../services/stats.ts';
 import type { User } from '../services/users.ts';
 
@@ -34,7 +37,10 @@ function withProgress<T>(db: Database, user: User, result: MutationResult<T>) {
   };
 }
 
-export async function studyRoutes(app: FastifyInstance, { db }: AppContext) {
+export async function studyRoutes(
+  app: FastifyInstance,
+  { db, fetch: fetchImpl = fetch }: AppContext,
+) {
   app.addHook('preHandler', requireAuth(db));
 
   app.get('/api/dashboard', async (request) => dashboard(db, currentUser(request)));
@@ -78,4 +84,22 @@ export async function studyRoutes(app: FastifyInstance, { db }: AppContext) {
     const result = withProgress(db, user, logFocusSession(db, user, focusBody.parse(request.body)));
     return reply.code(201).send(result);
   });
+
+  app.post('/api/import/leetcode', async (request) => {
+    const user = currentUser(request);
+    const { slugs, scheduleReviews } = leetcodeImportBody.parse(request.body);
+    return withProgress(db, user, importSolved(db, user, slugs, { scheduleReviews }));
+  });
+
+  // Chama o LeetCode a cada uso: limite baixo para não virar proxy de ninguém.
+  app.get(
+    '/api/import/leetcode/recent',
+    { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } },
+    async (request) => {
+      const { leetcodeUsername } = currentUser(request);
+      if (!leetcodeUsername)
+        throw badRequest('Informe seu usuário do LeetCode no perfil primeiro.', 'no_leetcode_user');
+      return recentAccepted(leetcodeUsername, fetchImpl);
+    },
+  );
 }
