@@ -13,9 +13,10 @@ function Pointers({ labels }: { labels: string[] | undefined }) {
   ));
 }
 
-const cellClass = (tone: CellTone | undefined, extra?: string) =>
+const cellClass = (tone: CellTone | undefined, extra?: string, compact = false) =>
   clsx(
-    'grid h-11 w-11 place-items-center border font-mono text-sm transition-all duration-300',
+    'grid place-items-center border font-mono transition-all duration-300',
+    compact ? 'h-7 w-7 text-xs' : 'h-11 w-11 text-sm',
     TONE_CLASS[tone ?? 'default'],
     extra,
   );
@@ -62,13 +63,13 @@ function GridLayout({
   step: VizStep;
   layout: Extract<VizLayout, { type: 'grid' }>;
 }) {
-  const { cols, rowLabels, colLabels } = layout;
+  const { cols, rowLabels, colLabels, compact } = layout;
   const labelClass = 'grid place-items-center px-1 font-mono text-xs text-muted';
   return (
     <div
-      className="mx-auto grid w-max gap-1 px-1"
+      className={clsx('mx-auto grid w-max px-1', compact ? 'gap-0.5' : 'gap-1')}
       style={{
-        gridTemplateColumns: `${rowLabels ? 'minmax(1.25rem, auto) ' : ''}repeat(${cols}, 2.75rem)`,
+        gridTemplateColumns: `${rowLabels ? 'minmax(1.25rem, auto) ' : ''}repeat(${cols}, ${compact ? '1.75rem' : '2.75rem'})`,
       }}
     >
       {colLabels && (
@@ -84,7 +85,13 @@ function GridLayout({
       {values.map((v, i) => (
         <div key={i} className="contents">
           {rowLabels && i % cols === 0 && <span className={labelClass}>{rowLabels[i / cols]}</span>}
-          <div className={cellClass(step.tones[i], 'relative rounded-md')}>
+          <div
+            className={cellClass(
+              step.tones[i],
+              compact ? 'relative rounded' : 'relative rounded-md',
+              compact,
+            )}
+          >
             {v}
             <div className="absolute -top-1 -left-1 flex">
               <Pointers labels={step.pointers[i]} />

@@ -9,4 +9,5 @@ export const TONE_CLASS: Record<CellTone, string> = {
   active: 'border-accent bg-accent text-accent-fg font-semibold',
   wall: 'border-border-strong bg-border-strong',
   bad: 'border-hard/60 bg-hard/12 text-hard-text',
+  muted: 'border-border-strong bg-surface-3 text-muted',
 };
