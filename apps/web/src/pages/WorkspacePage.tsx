@@ -1,6 +1,7 @@
 import {
   PATTERNS_BY_ID,
   PROBLEMS_BY_SLUG,
+  PROBLEM_HINTS,
   TEMPLATE_LANGUAGES,
   leetcodeUrl,
   type ProblemState,
@@ -76,6 +77,35 @@ function Hint({ title, children }: { title: string; children: React.ReactNode })
         <div className="animate-fade-up border-t border-border px-3 py-3 text-sm text-muted">
           {children}
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Dicas do problema, reveladas uma de cada vez: cada uma destrava a seguinte. */
+function ProblemHints({ hints }: { hints: readonly string[] }) {
+  const [shown, setShown] = useState(0);
+  return (
+    <div className="space-y-2">
+      {hints.slice(0, shown).map((hint, i) => (
+        <p
+          key={i}
+          className="animate-fade-up rounded-lg border border-border px-3 py-2.5 text-sm text-muted"
+        >
+          <span className="font-medium text-text">Dica {i + 1}.</span> <RichText text={hint} />
+        </p>
+      ))}
+      {shown < hints.length && (
+        <button
+          type="button"
+          onClick={() => setShown((s) => s + 1)}
+          className="flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-border-strong px-3 py-2.5 text-left text-sm font-medium hover:border-accent"
+        >
+          Dica {shown + 1} de {hints.length}
+          <span className="inline-flex items-center gap-1 text-xs font-normal text-muted">
+            <Eye className="h-3.5 w-3.5" /> Revelar
+          </span>
+        </button>
       )}
     </div>
   );
@@ -208,6 +238,17 @@ function Workspace({
               <Lightbulb className="h-4 w-4 text-medium" /> Dicas
             </h2>
             <p className="text-xs text-muted">Revele só o necessário. Tente primeiro sem ajuda.</p>
+            {PROBLEM_HINTS[slug] && (
+              <>
+                <h3 className="pt-1 text-xs font-medium uppercase tracking-wide text-subtle">
+                  Deste problema
+                </h3>
+                <ProblemHints key={slug} hints={PROBLEM_HINTS[slug]} />
+                <h3 className="pt-2 text-xs font-medium uppercase tracking-wide text-subtle">
+                  Do padrão
+                </h3>
+              </>
+            )}
             <Hint title="1. Qual padrão?">
               <p>
                 <span className="font-medium text-text">{pattern.name}</span>: {pattern.tagline}
