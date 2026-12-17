@@ -5,6 +5,7 @@ export const trie: Pattern = {
   name: 'Trie',
   order: 16,
   tagline: 'Uma árvore de prefixos para buscar palavras letra a letra.',
+  visualizer: 'trie',
   description: [
     'Uma Trie guarda strings como caminhos numa árvore: cada aresta é um caractere e cada nó marca se uma palavra termina ali. Inserir e buscar custam O(L), o tamanho da palavra, independentemente de quantas palavras existem.',
     'Ela brilha em buscas por prefixo (autocomplete) e quando você precisa procurar muitas palavras ao mesmo tempo, como no Word Search II, onde a Trie poda a DFS na grade assim que o prefixo deixa de existir.',

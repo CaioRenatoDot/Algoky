@@ -171,7 +171,7 @@ function TreeLayout({
   nodes: Extract<VizLayout, { type: 'tree' }>['nodes'];
 }) {
   if (!nodes.length) return null;
-  const width = nodes.length * COL;
+  const width = (Math.max(...nodes.map((n) => n.x)) + 1) * COL;
   const height = TOP + Math.max(...nodes.map((n) => n.depth)) * LEVEL + NODE + 2;
   const cx = (n: { x: number }) => n.x * COL + COL / 2;
   const cy = (n: { depth: number }) => TOP + n.depth * LEVEL + NODE / 2;
@@ -184,7 +184,7 @@ function TreeLayout({
         aria-hidden
       >
         {nodes.map((n, i) => {
-          if (n.parent === null) return null;
+          if (n.parent === null || step.tones[i] === 'hidden') return null;
           const p = nodes[n.parent]!;
           return <line key={i} x1={cx(p)} y1={cy(p)} x2={cx(n)} y2={cy(n)} stroke="currentColor" />;
         })}
@@ -192,6 +192,83 @@ function TreeLayout({
       {nodes.map((n, i) => (
         <div key={i} className="absolute" style={{ left: cx(n) - NODE / 2, top: cy(n) - NODE / 2 }}>
           {/* Fundo opaco para a aresta não aparecer através de tons translúcidos. */}
+          <div className="rounded-full bg-surface">
+            <div className={cellClass(step.tones[i], 'rounded-full')}>{values[i]}</div>
+          </div>
+          <div className="absolute -top-4 left-1/2 flex -translate-x-1/2">
+            <Pointers labels={step.pointers[i]} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const GX = 104;
+const GY = 64;
+
+/** Grafo dirigido em camadas; arestas saindo do nó ativo se destacam e as já usadas esmaecem. */
+function GraphLayout({
+  values,
+  step,
+  layout,
+}: {
+  values: CellValue[];
+  step: VizStep;
+  layout: Extract<VizLayout, { type: 'graph' }>;
+}) {
+  const { nodes, edges } = layout;
+  if (!nodes.length) return null;
+  const width = Math.max(...nodes.map((n) => n.x)) * GX + NODE + 8;
+  const height = Math.max(...nodes.map((n) => n.y)) * GY + NODE + TOP + 4;
+  const cx = (i: number) => nodes[i]!.x * GX + NODE / 2 + 4;
+  const cy = (i: number) => nodes[i]!.y * GY + NODE / 2 + TOP;
+  const r = NODE / 2 + 3;
+  return (
+    <div className="relative mx-auto" style={{ width, height }}>
+      <svg className="absolute inset-0" width={width} height={height} aria-hidden>
+        <defs>
+          {(['muted', 'accent'] as const).map((k) => (
+            <marker
+              key={k}
+              id={`arrow-${k}`}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path
+                d="M0 0 L10 5 L0 10 z"
+                className={k === 'accent' ? 'fill-accent' : 'fill-border-strong'}
+              />
+            </marker>
+          ))}
+        </defs>
+        {edges.map(([a, b], i) => {
+          const dx = cx(b) - cx(a);
+          const dy = cy(b) - cy(a);
+          const len = Math.hypot(dx, dy) || 1;
+          const active = step.tones[a] === 'active';
+          const used = step.tones[a] === 'found';
+          return (
+            <line
+              key={i}
+              x1={cx(a) + (dx / len) * r}
+              y1={cy(a) + (dy / len) * r}
+              x2={cx(b) - (dx / len) * r}
+              y2={cy(b) - (dy / len) * r}
+              className={active ? 'stroke-accent' : 'stroke-border-strong'}
+              strokeWidth={active ? 2 : 1.5}
+              opacity={used ? 0.3 : 1}
+              markerEnd={`url(#arrow-${active ? 'accent' : 'muted'})`}
+            />
+          );
+        })}
+      </svg>
+      {nodes.map((_, i) => (
+        <div key={i} className="absolute" style={{ left: cx(i) - NODE / 2, top: cy(i) - NODE / 2 }}>
           <div className="rounded-full bg-surface">
             <div className={cellClass(step.tones[i], 'rounded-full')}>{values[i]}</div>
           </div>
@@ -215,6 +292,7 @@ export function VizCanvas({ result, step }: { result: VizResult; step: VizStep }
         {layout.type === 'list' && <ListLayout values={values} step={step} />}
         {layout.type === 'grid' && <GridLayout values={values} step={step} layout={layout} />}
         {layout.type === 'tree' && <TreeLayout values={values} step={step} nodes={layout.nodes} />}
+        {layout.type === 'graph' && <GraphLayout values={values} step={step} layout={layout} />}
       </div>
       {step.strip && (
         <div className="mt-3">

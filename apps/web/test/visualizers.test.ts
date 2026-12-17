@@ -14,6 +14,13 @@ import {
   type TreeNode,
 } from '../src/components/visualizer/treeSteps.ts';
 import {
+  parseEdges,
+  parseWords,
+  topoSortSteps,
+  trieSteps,
+  unionFindSteps,
+} from '../src/components/visualizer/graphSteps.ts';
+import {
   jumpGameSteps,
   mergeIntervalsSteps,
   parseIntervals,
@@ -346,6 +353,74 @@ describe('visualizador: xor', () => {
     times(30, () => {
       const nums = randomArray(1 + rand(7), 0, 127);
       expect(fact(singleNumberSteps(nums), 'xor')).toBe(String(nums.reduce((a, b) => a ^ b, 0)));
+    });
+  });
+});
+
+describe('visualizador: trie', () => {
+  it('revela todos os nós e responde a busca', () => {
+    const words = parseWords('cat, car, cart, dog, do, CAT');
+    expect(words).toEqual(['cat', 'car', 'cart', 'dog', 'do']);
+    const nodes = 1 + 3 + 1 + 1 + 3; // raiz, c-a-t, r, t, d-o-g
+    const visible = (r: VizResult) =>
+      Object.keys(r.steps.at(-1)!.tones).length -
+      Object.values(r.steps.at(-1)!.tones).filter((t) => t === 'hidden').length;
+    expect(trieSteps(words, '').cells).toHaveLength(nodes);
+    expect(visible(trieSteps(words, ''))).toBeLessThanOrEqual(nodes);
+    expect(fact(trieSteps(words, 'car'), 'busca')).toBe('palavra');
+    expect(fact(trieSteps(words, 'ca'), 'busca')).toBe('só prefixo');
+    expect(fact(trieSteps(words, 'cow'), 'busca')).toBe('não existe');
+    expect(fact(trieSteps(words, ''), 'palavras')).toBe('5');
+  });
+});
+
+describe('visualizador: union-find', () => {
+  it('conta componentes e acusa só as arestas que fecham ciclo', () => {
+    times(50, () => {
+      const n = 2 + rand(8);
+      const edges = parseEdges(randomArray(2 * rand(10), 0, n - 1).join(' '), 10);
+      const r = unionFindSteps(edges);
+      // Referência: componentes por DFS no grafo não dirigido.
+      const size = edges.length ? Math.max(...edges.flat()) + 1 : 0;
+      const adj = Array.from({ length: size }, () => [] as number[]);
+      for (const [a, b] of edges) {
+        adj[a]!.push(b);
+        adj[b]!.push(a);
+      }
+      const seen = new Set<number>();
+      let comps = 0;
+      for (let i = 0; i < size; i++) {
+        if (seen.has(i)) continue;
+        comps++;
+        const stack = [i];
+        while (stack.length) {
+          const u = stack.pop()!;
+          if (seen.has(u)) continue;
+          seen.add(u);
+          stack.push(...adj[u]!);
+        }
+      }
+      expect(fact(r, 'componentes')).toBe(String(comps));
+      const redundant = r.steps.filter((s) => s.message.includes('redundante')).length;
+      expect(redundant).toBe(edges.length - (size - comps));
+    });
+  });
+});
+
+describe('visualizador: ordenação topológica', () => {
+  it('produz uma ordem válida ou detecta o ciclo', () => {
+    times(50, () => {
+      const edges = parseEdges(randomArray(2 * rand(10), 0, 1 + rand(7)).join(' '), 8);
+      const r = topoSortSteps(edges);
+      const msg = last(r).message;
+      const order = (fact(r, 'ordem') ?? '').split(' → ').filter(Boolean).map(Number);
+      const pos = new Map(order.map((v, i) => [v, i]));
+      if (msg.includes('ciclo')) {
+        expect(order.length).toBeLessThan(r.cells.length);
+      } else if (edges.length) {
+        expect(order).toHaveLength(r.cells.length);
+        for (const [a, b] of edges) expect(pos.get(a)!).toBeLessThan(pos.get(b)!);
+      }
     });
   });
 });

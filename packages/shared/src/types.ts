@@ -47,7 +47,10 @@ export type VisualizerKind =
   | 'greedy'
   | 'intervals'
   | 'matrix-math'
-  | 'bit-manipulation';
+  | 'bit-manipulation'
+  | 'trie'
+  | 'union-find'
+  | 'topological-sort';
 
 export interface PatternSignal {
   /** Frase curta que indica quando o padrão costuma ser a solução. */
