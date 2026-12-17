@@ -5,6 +5,7 @@ export const unionFind: Pattern = {
   name: 'Union-Find',
   order: 15,
   tagline: 'Conjuntos disjuntos que se unem em tempo quase constante.',
+  visualizer: 'union-find',
   description: [
     'Union-Find (Disjoint Set Union) mantém uma partição dos elementos em grupos e responde "x e y estão no mesmo grupo?" em tempo praticamente constante.',
     'Duas otimizações tornam isso rápido: compressão de caminho (no `find`, aponte direto para a raiz) e união por tamanho/rank (pendure a árvore menor na maior).',

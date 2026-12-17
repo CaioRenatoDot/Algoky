@@ -27,6 +27,9 @@ const LANG_LABEL: Record<TemplateLanguage, string> = {
   java: 'Java',
 };
 
+/** Só a inicial: preserva siglas e nomes próprios (XOR, Kahn, Jump Game). */
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
 /** Seções da página de estudo, na ordem de leitura (usadas também no índice lateral). */
 export function studySections(pattern: Pattern) {
   return [
@@ -172,7 +175,7 @@ export function PatternStudy({
         {pattern.visualizer && (
           <Section
             id="visualizacao"
-            title={`Visualização: ${VISUALIZER_TITLE[pattern.visualizer].toLowerCase()}`}
+            title={`Visualização: ${lowerFirst(VISUALIZER_TITLE[pattern.visualizer])}`}
           >
             <p className="mb-4 text-[15px] text-muted">
               Avance passo a passo ou anime. Edite a entrada para testar seus próprios casos.

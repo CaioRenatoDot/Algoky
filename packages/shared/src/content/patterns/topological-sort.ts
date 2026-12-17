@@ -5,6 +5,7 @@ export const topologicalSort: Pattern = {
   name: 'Topological Sort',
   order: 14,
   tagline: 'Ordene tarefas respeitando dependências.',
+  visualizer: 'topological-sort',
   description: [
     'Uma ordenação topológica lista os nós de um grafo dirigido de forma que toda aresta u → v tenha u antes de v. Ela só existe se o grafo não tiver ciclos (DAG).',
     'O algoritmo de Kahn é o mais intuitivo: calcule o grau de entrada de cada nó, comece pelos que têm grau zero e, ao processar um nó, diminua o grau dos vizinhos. Se no final nem todos os nós foram processados, há um ciclo.',

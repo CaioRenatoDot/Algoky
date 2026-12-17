@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Field.tsx';
+import { parseEdges, parseWords, topoSortSteps, trieSteps, unionFindSteps } from './graphSteps.ts';
 import { gridBfsSteps, lcsSteps, parseGrid } from './gridSteps.ts';
 import {
   binarySearchSteps,
@@ -124,13 +125,13 @@ const CONFIG: Record<VisualizerKind, VizConfig> = {
     compute: (a) => nQueensSteps(toNumber(a)),
   },
   'arrays-hashing': {
-    title: 'Two Sum com hash map',
+    title: 'Par com soma alvo via hash map',
     main: { label: 'Array', initial: '3, 8, 11, 2, 7, 15' },
     extra: { label: 'Alvo', initial: '9', numeric: true },
     compute: (a, b) => twoSumHashSteps(parseNumbers(a, 12), toNumber(b)),
   },
   greedy: {
-    title: 'Jump Game',
+    title: 'Alcance máximo (Jump Game)',
     main: {
       label: 'Saltos máximos',
       initial: '1, 2, 0, 1, 3, 0, 1',
@@ -159,6 +160,34 @@ const CONFIG: Record<VisualizerKind, VizConfig> = {
     title: 'Número sem par com XOR',
     main: { label: 'Números', initial: '4, 1, 2, 1, 2', hint: 'Até 7 números de 0 a 127.' },
     compute: (a) => singleNumberSteps(parseNumbers(a, 7)),
+  },
+  trie: {
+    title: 'Inserir e buscar na trie',
+    main: {
+      label: 'Palavras',
+      initial: 'cat, car, cart, dog, do',
+      hint: 'Até 5 palavras com até 5 letras (a–z).',
+    },
+    extra: { label: 'Buscar', initial: 'ca' },
+    compute: (a, b) => trieSteps(parseWords(a), b),
+  },
+  'union-find': {
+    title: 'Unir conjuntos e achar ciclos',
+    main: {
+      label: 'Arestas',
+      initial: '0-1, 1-2, 3-4, 2-0, 4-5, 1-4',
+      hint: 'Pares de nós de 0 a 9. Até 10 arestas.',
+    },
+    compute: (a) => unionFindSteps(parseEdges(a, 10)),
+  },
+  'topological-sort': {
+    title: 'Ordem topológica (Kahn)',
+    main: {
+      label: 'Dependências',
+      initial: '0-1, 0-2, 1-3, 2-3, 3-4, 5-2',
+      hint: '0-1 quer dizer que 0 vem antes de 1. Nós de 0 a 7, até 10 arestas.',
+    },
+    compute: (a) => topoSortSteps(parseEdges(a, 8)),
   },
 };
 
